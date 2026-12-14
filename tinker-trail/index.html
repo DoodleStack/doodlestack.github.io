@@ -10,12 +10,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/tinker-trail/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/tinker-trail/apple-touch-icon.png" />
   <link rel="manifest" href="icons/tinker-trail/app.webmanifest" />
-  <script type="module" crossorigin src="./assets/main-6DdW64kq.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/store-yIEkeayU.js">
-  <link rel="modulepreload" crossorigin href="./assets/persist-CY_9EJ0S.js">
-  <link rel="modulepreload" crossorigin href="./assets/speech-CStHIvi8.js">
-  <link rel="modulepreload" crossorigin href="./assets/all-CXNVBLLO.js">
-  <link rel="stylesheet" crossorigin href="./assets/persist-DgUrjSfu.css">
+  <script type="module" crossorigin src="./assets/main-BUc1nxZw.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/store-CZTtoy92.js">
+  <link rel="modulepreload" crossorigin href="./assets/persist-CnQpwKAb.js">
+  <link rel="modulepreload" crossorigin href="./assets/speech-B5ijWsX5.js">
+  <link rel="modulepreload" crossorigin href="./assets/all-VZmfZYl1.js">
+  <link rel="stylesheet" crossorigin href="./assets/persist-CykQF4-n.css">
   <link rel="stylesheet" crossorigin href="./assets/arabic-400-QkgqGt6C.css">
 </head>
 <body>
@@ -32,6 +32,7 @@
     <!-- Level picker -->
     <section id="home" class="screen center" hidden>
       <button id="btn-profile" class="chip" data-i18n-aria="profiles.switch"></button>
+      <button id="btn-look" class="round look-btn" data-i18n-aria="look.title">🎨</button>
       <h1 data-i18n="app.title"></h1>
       <p class="sub" data-i18n="app.tagline"></p>
       <div id="home-actions" class="row wrap" hidden></div>
@@ -103,6 +104,9 @@
               <option value="on" data-i18n="opt.on"></option><option value="off" data-i18n="opt.off"></option></select></label>
             <label><span data-i18n="set.preview"></span><select id="set-preview">
               <option value="on" data-i18n="opt.on"></option><option value="off" data-i18n="opt.off"></option></select></label>
+            <label><span data-i18n="set.unlock"></span><select id="set-unlock">
+              <option value="off" data-i18n="opt.off"></option><option value="on" data-i18n="opt.on"></option></select></label>
+            <p class="note" data-i18n="set.unlock.note"></p>
             <button id="btn-delete" class="hold danger"><span class="fill"></span><span class="label" data-i18n="set.delete"></span></button>
           </div>
         </div>
@@ -155,6 +159,15 @@
     </div>
 
     <!-- Win -->
+    <div id="look" class="overlay" hidden>
+      <div class="card look-card">
+        <h2 data-i18n="look.title"></h2>
+        <p class="label" data-i18n="set.theme"></p><div class="look-row" data-field="theme"></div>
+        <p class="label" data-i18n="set.intensity"></p><div class="look-row" data-field="intensity"></div>
+        <p class="label" data-i18n="set.vision"></p><div class="look-row" data-field="vision"></div>
+        <button id="btn-look-done" class="big go" data-i18n="look.done"></button>
+      </div>
+    </div>
     <div id="win" class="overlay" hidden>
       <div class="card">
         <div id="win-sticker" class="sticker-big"></div>
