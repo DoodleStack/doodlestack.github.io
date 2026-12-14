@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#bfe6f7" />
+  <title>Nazra: lær å lese Koranen</title>
+  <meta name="claude:search" content="Nazra is a Quran reading course for young Norwegian-speaking children on a tablet, in the order of an Indo-Pak Noorani Qaida: letters, joined letter shapes, short vowels, tanween, standing vowels, long vowels, jazm, shadda and madd. Each short lesson has listening, choosing and reading-aloud steps, movement breaks, and a grown-up corner to record the sounds, check the content and see progress. It shares player profiles with the Tinker Trail game." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%276%27 width=%2724%27 height=%2720%27 rx=%274%27 fill=%27%2336c66b%27/%3E%3Cpath d=%27M16 8v16%27 stroke=%27white%27 stroke-width=%272%27/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="../assets/nazra-f4wVRUO0.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/store-KfJaCHUS.js">
+  <link rel="modulepreload" crossorigin href="../assets/persist-BgoH1APB.js">
+  <link rel="modulepreload" crossorigin href="../assets/speech-99DhQyUP.js">
+  <link rel="modulepreload" crossorigin href="../assets/recorder-Df-2YfEg.js">
+  <link rel="stylesheet" crossorigin href="../assets/persist-Cyli_2YZ.css">
+  <link rel="stylesheet" crossorigin href="../assets/nazra-Cua0ui7d.css">
+</head>
+<body>
+  <div id="app">
+    <section id="who" class="screen center" hidden>
+      <h1 class="nz-title" data-i18n="nazra.app.title"></h1>
+      <p class="sub" data-i18n="nazra.who.title"></p>
+      <p id="readonly-note" class="sub small" data-i18n="nazra.who.readonly" hidden></p>
+      <div id="who-grid" class="grid"></div>
+      <div id="new-reader" class="nz-new" hidden>
+        <p class="sub" data-i18n="nazra.who.addTitle"></p>
+        <div id="avatar-grid" class="grid"></div>
+      </div>
+      <div class="nz-foot">
+        <a class="hold quiet nz-link" href="../" data-i18n="nazra.toGame"></a>
+        <button id="btn-grown" class="hold quiet"><span class="fill"></span><span class="label" data-i18n="nazra.grown.open"></span></button>
+      </div>
+    </section>
+
+    <section id="map" class="screen" hidden>
+      <header class="nz-bar">
+        <button id="map-who" class="chip nz-chip"><span class="face"></span><span class="name"></span></button>
+        <h2 data-i18n="nazra.map.title"></h2>
+        <button id="map-continue" class="big go" data-i18n="nazra.map.continue"></button>
+      </header>
+      <div id="map-path" class="nz-path"></div>
+    </section>
+
+    <section id="lesson" class="screen" hidden>
+      <header class="nz-bar">
+        <button id="lesson-home" class="round" data-i18n-aria="nazra.home">🗺️</button>
+        <div class="nz-dots" id="lesson-dots"></div>
+        <label class="nz-teacher"><input type="checkbox" id="lesson-teacher" /> <span data-i18n="nazra.teacher"></span></label>
+      </header>
+      <p id="lesson-prompt" class="nz-prompt"></p>
+      <div id="lesson-host" class="nz-host"></div>
+    </section>
+
+    <section id="grown" class="screen" hidden>
+      <header class="nz-bar">
+        <button id="grown-back" class="round" data-i18n-aria="nazra.grown.back">←</button>
+        <h2 data-i18n="nazra.grown.title"></h2>
+        <label class="nz-select"><span data-i18n="nazra.grown.player"></span> <select id="grown-player"></select></label>
+      </header>
+      <div class="tabs" id="grown-tabs" role="tablist">
+        <button data-tab="sounds" role="tab" data-i18n="nazra.tab.sounds"></button>
+        <button data-tab="review" role="tab" data-i18n="nazra.tab.review"></button>
+        <button data-tab="progress" role="tab" data-i18n="nazra.tab.progress"></button>
+        <button data-tab="settings" role="tab" data-i18n="nazra.tab.settings"></button>
+      </div>
+      <div class="panels" id="grown-panel"></div>
+    </section>
+
+    <div id="overlay" class="nz-overlay" hidden><div class="card" id="overlay-card"></div></div>
+  </div>
+</body>
+</html>

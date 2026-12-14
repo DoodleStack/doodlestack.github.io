@@ -12,6 +12,10 @@
     "title": "Ollo, Puzzle Tower guide"
   },
   {
+    "file": "guides/guide-explorer-tumi.svg",
+    "title": "Tumi, Explorer Camp guide"
+  },
+  {
     "file": "avatars/avatar-01-fox.svg",
     "title": "Avatar, fox"
   },
@@ -116,6 +120,14 @@
     "title": "Trail map (home), night"
   },
   {
+    "file": "scenes/scene-camp-day.svg",
+    "title": "Explorer Camp, day"
+  },
+  {
+    "file": "scenes/scene-camp-night.svg",
+    "title": "Explorer Camp, night"
+  },
+  {
     "file": "frames/sticker-frame.svg",
     "title": "Sticker frame"
   },
@@ -138,6 +150,10 @@
   {
     "file": "frames/tool-card-tower.svg",
     "title": "Tool card, Puzzle Tower"
+  },
+  {
+    "file": "frames/tool-card-explorer.svg",
+    "title": "Tool card, Explorer Camp"
   },
   {
     "file": "frames/tool-card-back.svg",

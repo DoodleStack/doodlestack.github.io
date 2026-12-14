@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Tinker Trail level editor</title>
+  <script type="module" crossorigin src="./assets/editorPage-B2RBJKnI.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/store-KfJaCHUS.js">
+  <link rel="modulepreload" crossorigin href="./assets/speech-99DhQyUP.js">
+  <link rel="modulepreload" crossorigin href="./assets/all-Dx6PgpRY.js">
+  <link rel="stylesheet" crossorigin href="./assets/editorPage-CeJpw_zj.css">
+</head>
+<body>
+  <!-- A hidden page for people who write levels. Not linked from the game. -->
+  <header>
+    <h1>Level editor</h1>
+    <nav>
+      <button data-tab="ballrun" class="on">Ball run</button>
+      <button data-tab="stage2">Puzzle templates</button>
+    </nav>
+  </header>
+
+  <section id="tab-ballrun">
+    <div class="bar">
+      <label>Start from <select id="br-load"></select></label>
+      <span class="tools" id="br-tools">
+        <button data-tool="select" class="on" title="Drag things to move them. Drag a block's bottom-right corner to resize.">✋ Move</button>
+        <button data-tool="block" title="Drag to draw a solid block">⬛ Block</button>
+        <button data-tool="ball" title="Tap to put the ball's start">🔴 Ball</button>
+        <button data-tool="goal" title="Tap to put the bucket">🪣 Bucket</button>
+        <button data-tool="star" title="Tap to add a star">⭐ Star</button>
+        <button data-tool="ramp" title="Tap to add a ramp to the solution">Ramp</button>
+        <button data-tool="spring" title="Tap to add a spring to the solution">Spring</button>
+        <button data-tool="fan" title="Tap to add a fan to the solution">Fan</button>
+        <button data-tool="turn" title="Tap a solution gadget to turn it">🔄 Turn</button>
+        <button data-tool="erase" title="Tap anything to remove it">🗑️ Remove</button>
+      </span>
+    </div>
+    <canvas id="br-canvas" width="1280" height="720"></canvas>
+    <div class="bar">
+      <button id="br-run" class="go">▶ Run the solution</button>
+      <button id="br-check" class="go">✔ Solve and test</button>
+      <span id="br-result"></span>
+    </div>
+    <p class="note">The gadgets you place are the known solution (the level's <code>hint</code>). The child gets the same gadgets in the tray. "Solve and test" checks that the solution wins, that the level cannot be won with no gadgets, and that it still wins when each gadget is moved 30 px in any direction.</p>
+    <label class="out">Level data (paste into a content pack)<textarea id="br-out" rows="10" spellcheck="false"></textarea></label>
+    <div class="bar"><button id="br-copy">Copy</button><button id="br-download">Download .json</button><button id="br-import">Load from the box above</button></div>
+  </section>
+
+  <section id="tab-stage2" hidden>
+    <div class="bar">
+      <label>Level <select id="t-load"></select></label>
+      <button id="t-seed">🎲 New numbers</button>
+      <button id="t-check" class="go">✔ Test 200 seeds</button>
+      <span id="t-result"></span>
+    </div>
+    <div class="split">
+      <label class="out">Template (the entry's <code>data</code>, plus <code>engine</code> and <code>skill</code>)<textarea id="t-src" rows="14" spellcheck="false"></textarea></label>
+      <div id="t-host"></div>
+    </div>
+    <p class="note">Edit the template and the preview updates. A template uses ranges such as <code>"a": [6, 9]</code> or lists such as <code>"a": { "of": [10, 20] }</code>; each seed picks new numbers from them. Field meanings are listed at the top of each engine's <code>logic.js</code>.</p>
+  </section>
+
+</body>
+</html>

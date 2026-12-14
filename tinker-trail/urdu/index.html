@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#bfe6f7" />
+  <title>Urdu Trail</title>
+  <meta name="claude:search" content="Urdu Trail is an Urdu learning app for young children aged about 6 to 7 on a tablet, with instructions in Norwegian. Children listen to and say Urdu words, understand short sentences, learn the alphabet in Nastaliq script by shape family, see how letters change shape and which letters do not join, build and read words, and trace letters. A grown-up corner shows progress, lets a parent record their own voice for every word, and has a screen to check and correct the Urdu." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%2336c66b%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2716%27 text-anchor=%27middle%27 fill=%27white%27%3E%D8%A8%3C/text%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="../assets/urdu-DiLco3px.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/store-KfJaCHUS.js">
+  <link rel="modulepreload" crossorigin href="../assets/persist-BgoH1APB.js">
+  <link rel="modulepreload" crossorigin href="../assets/recorder-Df-2YfEg.js">
+  <link rel="stylesheet" crossorigin href="../assets/persist-Cyli_2YZ.css">
+  <link rel="stylesheet" crossorigin href="../assets/urdu-CRktKOZd.css">
+  <link rel="stylesheet" crossorigin href="../assets/arabic-400-QkgqGt6C.css">
+</head>
+<body>
+  <div id="app">
+    <section id="who" class="screen center" hidden>
+      <h1 data-i18n="urdu.title"></h1>
+      <p class="sub" data-i18n="urdu.tagline"></p>
+      <p class="sub" data-i18n="urdu.who"></p>
+      <div id="who-grid" class="grid"></div>
+      <button class="hold quiet grown-gate"><span class="fill"></span><span class="label" data-i18n="urdu.grownups"></span></button>
+      <a class="game-link" href="../" data-i18n="urdu.game"></a>
+    </section>
+
+    <section id="map" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-who" class="chip-inline" data-i18n-aria="urdu.switch"></button>
+        <h2 data-i18n="urdu.title"></h2>
+        <button class="hold quiet grown-gate small-gate"><span class="fill"></span><span class="label">⚙️</span></button>
+      </header>
+      <div id="stages" class="stages"></div>
+    </section>
+
+    <section id="act" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-act-home" class="round" data-i18n-aria="urdu.home">🏠</button>
+        <div id="act-prompt" class="tip"></div>
+        <button id="btn-act-again" class="round" data-i18n-aria="urdu.again">🔊</button>
+      </header>
+      <div id="dots" class="dots" dir="ltr"></div>
+      <p id="say-fallback" class="say-fallback ur" lang="ur" dir="rtl" hidden></p>
+      <p id="novoice-note" class="novoice-note" data-i18n="urdu.novoice" hidden></p>
+      <div id="act-host" class="act-host"></div>
+      <p id="toast" class="toast" role="status" hidden></p>
+    </section>
+
+    <section id="grown" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-grown-back" class="round" data-i18n-aria="urdu.g.back">⬅️</button>
+        <h2 data-i18n="urdu.g.title"></h2>
+      </header>
+      <nav class="tabs" id="g-tabs">
+        <button data-tab="progress" data-i18n="urdu.g.tab.progress"></button>
+        <button data-tab="voices" data-i18n="urdu.g.tab.voices"></button>
+        <button data-tab="review" data-i18n="urdu.g.tab.review"></button>
+        <button data-tab="settings" data-i18n="urdu.g.tab.settings"></button>
+      </nav>
+      <div class="panels" id="g-panel"></div>
+    </section>
+
+    <div id="sheet" class="overlay" hidden>
+      <div class="card">
+        <h2 id="sheet-title"></h2>
+        <div id="sheet-acts" class="acts"></div>
+        <button id="btn-sheet-close" class="round close" aria-label="✕">✕</button>
+      </div>
+    </div>
+
+    <div id="newplayer" class="overlay" hidden>
+      <form class="card" id="new-form">
+        <h2 data-i18n="urdu.new"></h2>
+        <input id="new-name" maxlength="16" autocomplete="off" data-i18n-placeholder="urdu.new.name" data-i18n-aria="urdu.new.name" />
+        <div id="new-avatar" class="avatars"></div>
+        <div class="row">
+          <button type="button" id="btn-new-cancel" class="big reset" data-i18n="urdu.new.cancel"></button>
+          <button type="submit" class="big go" data-i18n="urdu.new.create"></button>
+        </div>
+      </form>
+    </div>
+
+    <div id="win" class="overlay" hidden>
+      <div class="card">
+        <div id="win-sticker" class="sticker-big"></div>
+        <h2 data-i18n="urdu.great"></h2>
+        <div id="win-stars" class="stars" dir="ltr"></div>
+        <div class="row">
+          <button id="btn-win-again" class="big reset">↺</button>
+          <button id="btn-win-map" class="big go" data-i18n="urdu.done"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="break" class="overlay calm" hidden>
+      <div class="card">
+        <h2 data-i18n="break.title"></h2>
+        <p id="break-move"></p>
+        <div class="breath"></div>
+        <button id="btn-break-done" class="big go" disabled data-i18n="break.continue"></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
