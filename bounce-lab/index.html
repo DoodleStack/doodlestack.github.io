@@ -7,8 +7,8 @@
   <title>Bounce Lab</title>
   <meta name="claude:search" content="Bounce Lab is a physics puzzle game for young children. The player drags ramps, springs and fans into a cartoon scene, presses Go, and watches a red ball roll and bounce into a purple bucket, collecting stars and stickers across five short levels. Bright sky and grass artwork with big touch buttons; a contraption or chain reaction game." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e8455a%27/%3E%3Ccircle cx=%2711%27 cy=%2710%27 r=%273%27 fill=%27white%27/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-D9QVCw90.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-iXQ-84jp.css">
+  <script type="module" crossorigin src="./assets/index-DNspi55x.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Duc8f8Wt.css">
 </head>
 <body>
   <div id="app">
@@ -28,7 +28,13 @@
         <button id="btn-hint" class="round" aria-label="Show a hint" hidden>💡</button>
         <button id="btn-mute" class="round" aria-label="Sound on or off">🔊</button>
       </header>
-      <div id="stage"><canvas id="canvas" width="1280" height="720"></canvas></div>
+      <div id="stage">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+        <div id="gadget-menu" hidden>
+          <button id="btn-turn" class="round menu" aria-label="Turn this gadget">🔄</button>
+          <button id="btn-remove" class="round menu" aria-label="Put this gadget back">🗑️</button>
+        </div>
+      </div>
       <footer class="bar tray">
         <div id="tools"></div>
         <button id="btn-reset" class="big reset" aria-label="Try again">↺</button>
