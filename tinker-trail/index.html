@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#8fd3f4" />
+  <title>Tinker Trail</title>
+  <meta name="claude:search" content="Tinker Trail is a physics puzzle game for young children, previously called Bounce Lab. The player drags ramps, springs and fans into a cartoon scene, presses Go, and watches a ball roll and bounce into a bucket, collecting stars and stickers. It has several player profiles, English, Norwegian and Urdu text, day and night themes, calm and colour-blind-safe colours, and a grown-up corner with settings, backup and translation review. A contraption or chain reaction game." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e8455a%27/%3E%3Ccircle cx=%2711%27 cy=%2710%27 r=%273%27 fill=%27white%27/%3E%3C/svg%3E" />
+  <script type="module" crossorigin src="./assets/index-CDPlhkGm.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-qqUAl-Wm.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Who is playing? -->
+    <section id="profiles" class="screen center" hidden>
+      <h1 data-i18n="app.title"></h1>
+      <p class="sub" data-i18n="profiles.title"></p>
+      <div id="profile-grid" class="grid"></div>
+      <button id="btn-grown" class="hold quiet"><span class="fill"></span><span class="label" data-i18n="profiles.grownups"></span></button>
+      <p id="readonly-note" class="warn" data-i18n="backup.readonly" hidden></p>
+    </section>
+
+    <!-- Level picker -->
+    <section id="home" class="screen center" hidden>
+      <button id="btn-profile" class="chip" data-i18n-aria="profiles.switch"></button>
+      <h1 data-i18n="app.title"></h1>
+      <p class="sub" data-i18n="app.tagline"></p>
+      <div id="level-grid" class="grid"></div>
+      <div id="sticker-shelf"></div>
+    </section>
+
+    <!-- Play -->
+    <section id="play" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-home" class="round" data-i18n-aria="play.home">🏠</button>
+        <div id="tip"></div>
+        <button id="btn-speak" class="round" data-i18n-aria="play.speak">🗣️</button>
+        <button id="btn-hint" class="round" data-i18n-aria="play.hint" hidden>💡</button>
+        <button id="btn-mute" class="round" data-i18n-aria="play.sound">🔊</button>
+      </header>
+      <div id="stage" dir="ltr">
+        <canvas id="canvas" width="1280" height="720"></canvas>
+        <div id="gadget-menu" hidden>
+          <button id="btn-turn" class="round menu" data-i18n-aria="play.turn">🔄</button>
+          <button id="btn-remove" class="round menu" data-i18n-aria="play.remove">🗑️</button>
+        </div>
+      </div>
+      <footer class="bar tray">
+        <div id="tools"></div>
+        <button id="btn-reset" class="big reset" data-i18n-aria="play.reset">↺</button>
+        <button id="btn-go" class="big go" data-i18n="play.go"></button>
+      </footer>
+    </section>
+
+    <!-- Grown-up corner -->
+    <section id="grown" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-grown-back" class="round" data-i18n-aria="grown.back">⬅️</button>
+        <h2 data-i18n="grown.title"></h2>
+      </header>
+      <nav class="tabs" id="grown-tabs">
+        <button data-tab="settings" data-i18n="grown.tab.settings"></button>
+        <button data-tab="progress" data-i18n="grown.tab.progress"></button>
+        <button data-tab="backup" data-i18n="grown.tab.backup"></button>
+        <button data-tab="translate" data-i18n="grown.tab.translate"></button>
+      </nav>
+      <div class="panels">
+        <div class="panel" data-panel="settings">
+          <p id="set-none" data-i18n="set.none" hidden></p>
+          <div id="set-form" class="form">
+            <label><span data-i18n="set.player"></span><select id="set-player"></select></label>
+            <label><span data-i18n="set.name"></span><input id="set-name" maxlength="16" autocomplete="off" /></label>
+            <label><span data-i18n="set.avatar"></span><div id="set-avatar" class="avatars small"></div></label>
+            <label><span data-i18n="set.lang"></span><select id="set-lang"></select></label>
+            <label><span data-i18n="set.theme"></span><select id="set-theme">
+              <option value="auto" data-i18n="theme.auto"></option><option value="day" data-i18n="theme.day"></option><option value="night" data-i18n="theme.night"></option></select></label>
+            <label><span data-i18n="set.intensity"></span><select id="set-intensity">
+              <option value="bright" data-i18n="intensity.bright"></option><option value="calm" data-i18n="intensity.calm"></option></select></label>
+            <label><span data-i18n="set.vision"></span><select id="set-vision">
+              <option value="standard" data-i18n="vision.standard"></option><option value="cb" data-i18n="vision.cb"></option></select></label>
+            <label><span data-i18n="set.speech"></span><select id="set-speech">
+              <option value="on" data-i18n="opt.on"></option><option value="off" data-i18n="opt.off"></option></select></label>
+            <label><span data-i18n="set.preview"></span><select id="set-preview">
+              <option value="on" data-i18n="opt.on"></option><option value="off" data-i18n="opt.off"></option></select></label>
+            <button id="btn-delete" class="hold danger"><span class="fill"></span><span class="label" data-i18n="set.delete"></span></button>
+          </div>
+        </div>
+        <div class="panel" data-panel="progress" hidden>
+          <table id="progress-table"></table>
+          <p class="note" data-i18n="prog.note"></p>
+        </div>
+        <div class="panel" data-panel="backup" hidden>
+          <p data-i18n="backup.note"></p>
+          <div class="row wrap">
+            <button id="btn-export" class="big go" data-i18n="backup.export"></button>
+            <label class="big reset filebtn"><span data-i18n="backup.import"></span><input id="file-import" type="file" accept=".json,.tinkertrail,application/json" hidden /></label>
+          </div>
+          <p id="backup-msg" class="note" role="status"></p>
+          <textarea id="backup-text" readonly hidden></textarea>
+        </div>
+        <div class="panel" data-panel="translate" hidden>
+          <div class="form">
+            <label><span data-i18n="tr.lang"></span><select id="tr-lang"></select></label>
+          </div>
+          <p id="tr-count" class="note"></p>
+          <p id="tr-novoice" class="note" data-i18n="tr.novoice" hidden></p>
+          <div id="tr-list"></div>
+          <button id="btn-tr-export" class="big go" data-i18n="tr.export"></button>
+          <textarea id="tr-text" readonly hidden></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- New player -->
+    <div id="newplayer" class="overlay" hidden>
+      <form class="card" id="new-form">
+        <h2 data-i18n="new.title"></h2>
+        <input id="new-name" maxlength="16" autocomplete="off" data-i18n-placeholder="new.name" data-i18n-aria="new.name" />
+        <p class="label" data-i18n="new.avatar"></p>
+        <div id="new-avatar" class="avatars"></div>
+        <p class="label" data-i18n="new.lang"></p>
+        <div id="new-lang" class="row wrap"></div>
+        <div class="row">
+          <button type="button" id="btn-new-cancel" class="big reset" data-i18n="new.cancel"></button>
+          <button type="submit" class="big go" data-i18n="new.create"></button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Win -->
+    <div id="win" class="overlay" hidden>
+      <div class="card">
+        <div id="win-sticker" class="sticker-big"></div>
+        <h2 data-i18n="win.title"></h2>
+        <div id="win-stars" class="stars" dir="ltr"></div>
+        <p id="win-concept"></p>
+        <div class="row">
+          <button id="btn-again" class="big reset">↺ <span data-i18n="win.again"></span></button>
+          <button id="btn-next" class="big go"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movement break -->
+    <div id="break" class="overlay calm" hidden>
+      <div class="card">
+        <h2 data-i18n="break.title"></h2>
+        <p id="break-move"></p>
+        <div class="breath"></div>
+        <button id="btn-break-done" class="big go" disabled></button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
