@@ -10,12 +10,12 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/tinker-trail/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/tinker-trail/apple-touch-icon.png" />
   <link rel="manifest" href="icons/tinker-trail/app.webmanifest" />
-  <script type="module" crossorigin src="./assets/main-EstK0zxZ.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/store-CZTtoy92.js">
-  <link rel="modulepreload" crossorigin href="./assets/persist-CnQpwKAb.js">
-  <link rel="modulepreload" crossorigin href="./assets/speech-B5ijWsX5.js">
-  <link rel="modulepreload" crossorigin href="./assets/all-DORYSoif.js">
-  <link rel="stylesheet" crossorigin href="./assets/persist-CykQF4-n.css">
+  <script type="module" crossorigin src="./assets/main-Du-HXbpb.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/store-DQNwPSjW.js">
+  <link rel="modulepreload" crossorigin href="./assets/persist-CefbpJeC.js">
+  <link rel="modulepreload" crossorigin href="./assets/speech-iLoHEdBL.js">
+  <link rel="modulepreload" crossorigin href="./assets/all-CURcdQE1.js">
+  <link rel="stylesheet" crossorigin href="./assets/persist-O2Qx6Fz6.css">
   <link rel="stylesheet" crossorigin href="./assets/arabic-400-QkgqGt6C.css">
 </head>
 <body>
@@ -32,13 +32,24 @@
     <!-- Level picker -->
     <section id="home" class="screen center" hidden>
       <button id="btn-profile" class="chip" data-i18n-aria="profiles.switch"></button>
+      <button id="btn-lang" class="round look-btn lang-btn" data-i18n-aria="set.lang">🌐</button>
       <button id="btn-look" class="round look-btn" data-i18n-aria="look.title">🎨</button>
-      <h1 data-i18n="app.title"></h1>
-      <p class="sub" data-i18n="app.tagline"></p>
-      <div id="home-actions" class="row wrap" hidden></div>
-      <div id="world-tabs" class="tabs" hidden></div>
-      <div id="level-grid" class="grid"></div>
-      <div id="sticker-shelf"></div>
+      <!-- First view: one big start, the worlds, and a small shelf for everything else. -->
+      <div id="home-main" class="home-col">
+        <h1 class="home-title" data-i18n="app.title"></h1>
+        <button id="btn-start" class="big go home-start" hidden></button>
+        <div id="world-tabs" class="world-cards"></div>
+        <div id="home-actions" class="row wrap home-more" hidden></div>
+      </div>
+      <!-- Second view: the levels of one world. -->
+      <div id="home-world" class="home-col" hidden>
+        <div class="world-head">
+          <button id="btn-world-back" class="round" data-i18n-aria="home.back">⬅️</button>
+          <h2 id="world-title"></h2>
+        </div>
+        <div id="level-grid" class="grid"></div>
+        <div id="sticker-shelf"></div>
+      </div>
     </section>
 
     <!-- Play -->
@@ -162,6 +173,7 @@
     <div id="look" class="overlay" hidden>
       <div class="card look-card">
         <h2 data-i18n="look.title"></h2>
+        <p class="label" data-i18n="set.lang"></p><div id="look-lang" class="look-row"></div>
         <p class="label" data-i18n="set.theme"></p><div class="look-row" data-field="theme"></div>
         <p class="label" data-i18n="set.intensity"></p><div class="look-row" data-field="intensity"></div>
         <p class="label" data-i18n="set.vision"></p><div class="look-row" data-field="vision"></div>
