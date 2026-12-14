@@ -7,8 +7,8 @@
   <title>Tinker Trail</title>
   <meta name="claude:search" content="Tinker Trail is a physics puzzle game for young children, previously called Bounce Lab. The player drags ramps, springs and fans into a cartoon scene, presses Go, and watches a ball roll and bounce into a bucket, collecting stars and stickers. It has several player profiles, English, Norwegian and Urdu text, day and night themes, calm and colour-blind-safe colours, and a grown-up corner with settings, backup and translation review. A contraption or chain reaction game." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%23e8455a%27/%3E%3Ccircle cx=%2711%27 cy=%2710%27 r=%273%27 fill=%27white%27/%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-CDPlhkGm.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-qqUAl-Wm.css">
+  <script type="module" crossorigin src="./assets/main-D5XM-2za.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-DJytoWwF.css">
 </head>
 <body>
   <div id="app">
@@ -26,6 +26,8 @@
       <button id="btn-profile" class="chip" data-i18n-aria="profiles.switch"></button>
       <h1 data-i18n="app.title"></h1>
       <p class="sub" data-i18n="app.tagline"></p>
+      <div id="home-actions" class="row wrap" hidden></div>
+      <div id="world-tabs" class="tabs" hidden></div>
       <div id="level-grid" class="grid"></div>
       <div id="sticker-shelf"></div>
     </section>
@@ -51,6 +53,16 @@
         <button id="btn-reset" class="big reset" data-i18n-aria="play.reset">↺</button>
         <button id="btn-go" class="big go" data-i18n="play.go"></button>
       </footer>
+    </section>
+
+    <!-- Any plug-in puzzle engine plays here -->
+    <section id="engine" class="screen" hidden>
+      <header class="bar">
+        <button id="btn-engine-home" class="round" data-i18n-aria="play.home">🏠</button>
+        <div id="engine-tip" class="tip"></div>
+        <button id="btn-engine-speak" class="round" data-i18n-aria="play.speak">🗣️</button>
+      </header>
+      <div id="engine-host"></div>
     </section>
 
     <!-- Grown-up corner -->
@@ -109,6 +121,7 @@
           <button id="btn-tr-export" class="big go" data-i18n="tr.export"></button>
           <textarea id="tr-text" readonly hidden></textarea>
         </div>
+        <div class="panel" id="plugin-panel" data-panel="plugin" hidden></div>
       </div>
     </section>
 

@@ -1,0 +1,146 @@
+[
+  {
+    "file": "guides/guide-workshop-rivet.svg",
+    "title": "Rivet, Machine Workshop guide"
+  },
+  {
+    "file": "guides/guide-garden-pim.svg",
+    "title": "Pim, Number Garden guide"
+  },
+  {
+    "file": "guides/guide-tower-ollo.svg",
+    "title": "Ollo, Puzzle Tower guide"
+  },
+  {
+    "file": "avatars/avatar-01-fox.svg",
+    "title": "Avatar, fox"
+  },
+  {
+    "file": "avatars/avatar-02-bear.svg",
+    "title": "Avatar, bear"
+  },
+  {
+    "file": "avatars/avatar-03-rabbit.svg",
+    "title": "Avatar, rabbit"
+  },
+  {
+    "file": "avatars/avatar-04-cat.svg",
+    "title": "Avatar, cat"
+  },
+  {
+    "file": "avatars/avatar-05-panda.svg",
+    "title": "Avatar, panda"
+  },
+  {
+    "file": "avatars/avatar-06-frog.svg",
+    "title": "Avatar, frog"
+  },
+  {
+    "file": "avatars/avatar-07-lion.svg",
+    "title": "Avatar, lion"
+  },
+  {
+    "file": "avatars/avatar-08-mouse.svg",
+    "title": "Avatar, mouse"
+  },
+  {
+    "file": "avatars/avatar-09-penguin.svg",
+    "title": "Avatar, penguin"
+  },
+  {
+    "file": "avatars/avatar-10-elephant.svg",
+    "title": "Avatar, elephant"
+  },
+  {
+    "file": "avatars/avatar-11-chick.svg",
+    "title": "Avatar, chick"
+  },
+  {
+    "file": "avatars/avatar-12-dog.svg",
+    "title": "Avatar, dog"
+  },
+  {
+    "file": "gadgets/gadget-ramp.svg",
+    "title": "Ramp"
+  },
+  {
+    "file": "gadgets/gadget-spring.svg",
+    "title": "Spring"
+  },
+  {
+    "file": "gadgets/gadget-fan.svg",
+    "title": "Fan"
+  },
+  {
+    "file": "gadgets/gadget-ball.svg",
+    "title": "Ball"
+  },
+  {
+    "file": "gadgets/gadget-goal.svg",
+    "title": "Goal bucket"
+  },
+  {
+    "file": "gadgets/gadget-star.svg",
+    "title": "Star"
+  },
+  {
+    "file": "scenes/scene-workshop-day.svg",
+    "title": "Machine Workshop, day"
+  },
+  {
+    "file": "scenes/scene-workshop-night.svg",
+    "title": "Machine Workshop, night"
+  },
+  {
+    "file": "scenes/scene-garden-day.svg",
+    "title": "Number Garden, day"
+  },
+  {
+    "file": "scenes/scene-garden-night.svg",
+    "title": "Number Garden, night"
+  },
+  {
+    "file": "scenes/scene-tower-day.svg",
+    "title": "Puzzle Tower, day"
+  },
+  {
+    "file": "scenes/scene-tower-night.svg",
+    "title": "Puzzle Tower, night"
+  },
+  {
+    "file": "scenes/scene-trail-map-day.svg",
+    "title": "Trail map (home), day"
+  },
+  {
+    "file": "scenes/scene-trail-map-night.svg",
+    "title": "Trail map (home), night"
+  },
+  {
+    "file": "frames/sticker-frame.svg",
+    "title": "Sticker frame"
+  },
+  {
+    "file": "frames/sticker-frame-gold.svg",
+    "title": "Sticker frame, gold"
+  },
+  {
+    "file": "frames/sticker-slot-empty.svg",
+    "title": "Empty sticker slot"
+  },
+  {
+    "file": "frames/tool-card-workshop.svg",
+    "title": "Tool card, Machine Workshop"
+  },
+  {
+    "file": "frames/tool-card-garden.svg",
+    "title": "Tool card, Number Garden"
+  },
+  {
+    "file": "frames/tool-card-tower.svg",
+    "title": "Tool card, Puzzle Tower"
+  },
+  {
+    "file": "frames/tool-card-back.svg",
+    "title": "Tool card back"
+  }
+]
