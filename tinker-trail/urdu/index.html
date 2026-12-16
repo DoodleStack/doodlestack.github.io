@@ -10,12 +10,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../icons/urdu-trail/favicon-32.png" />
   <link rel="apple-touch-icon" href="../icons/urdu-trail/apple-touch-icon.png" />
   <link rel="manifest" href="../icons/urdu-trail/app.webmanifest" />
-  <script type="module" crossorigin src="../assets/urdu-9OmVAwev.js"></script>
-  <link rel="modulepreload" crossorigin href="../assets/store-CCgAvF4d.js">
-  <link rel="modulepreload" crossorigin href="../assets/persist-yZe71woR.js">
-  <link rel="modulepreload" crossorigin href="../assets/backup-panel-BxGSiEAA.js">
+  <script type="module" crossorigin src="../assets/urdu-br3h5Sf_.js"></script>
+  <link rel="modulepreload" crossorigin href="../assets/store-KYpwXj9x.js">
+  <link rel="modulepreload" crossorigin href="../assets/persist-CC3T3TMG.js">
+  <link rel="modulepreload" crossorigin href="../assets/backup-panel-CucmpZgL.js">
   <link rel="stylesheet" crossorigin href="../assets/persist-cI_9xFyq.css">
-  <link rel="stylesheet" crossorigin href="../assets/urdu-BnuYM-Qe.css">
+  <link rel="stylesheet" crossorigin href="../assets/backup-panel-DoDNqLug.css">
+  <link rel="stylesheet" crossorigin href="../assets/urdu-CEKb6oez.css">
   <link rel="stylesheet" crossorigin href="../assets/arabic-400-QkgqGt6C.css">
 </head>
 <body>
@@ -34,6 +35,7 @@
         <button id="btn-who" class="chip-inline" data-i18n-aria="urdu.switch"></button>
         <h2 data-i18n="urdu.title"></h2>
         <button id="btn-continue" class="big go" data-i18n="urdu.continue" hidden></button>
+        <button id="btn-stickers" class="round" data-i18n-aria="urdu.sticker.book">📒</button>
         <button id="btn-voice" class="round" data-i18n-aria="urdu.g.speech">🗣️</button>
         <button id="btn-settings" class="round" data-i18n-aria="look.title">🌐</button>
         <button class="hold quiet grown-gate small-gate"><span class="fill"></span><span class="label">⚙️</span></button>
@@ -45,7 +47,9 @@
       <header class="bar">
         <button id="btn-act-home" class="round" data-i18n-aria="urdu.home">🏠</button>
         <div id="act-prompt" class="tip"></div>
-        <button id="btn-act-again" class="round" data-i18n-aria="urdu.again">🔊</button>
+        <button id="btn-act-again" class="round" data-i18n-aria="urdu.again">👂</button>
+        <button id="btn-act-voice" class="round" data-i18n-aria="urdu.g.speech">🗣️</button>
+        <button id="btn-act-sound" class="round" data-i18n-aria="play.sound">🔊</button>
       </header>
       <div id="dots" class="dots" dir="ltr"></div>
       <p id="say-fallback" class="say-fallback ur" lang="ur" dir="rtl" hidden></p>
@@ -71,6 +75,7 @@
     <div id="sheet" class="overlay" hidden>
       <div class="card">
         <h2 id="sheet-title"></h2>
+        <div class="sheet-story"><img id="sheet-buddy" alt="" draggable="false" /><p id="sheet-story-text"></p></div>
         <div id="sheet-acts" class="acts"></div>
         <button id="btn-sheet-close" class="round close" aria-label="✕">✕</button>
       </div>
@@ -90,13 +95,23 @@
 
     <div id="win" class="overlay" hidden>
       <div class="card">
-        <div id="win-sticker" class="sticker-big"></div>
+        <div class="win-top"><img id="win-buddy" class="win-buddy" alt="" draggable="false" /><div id="win-sticker"></div></div>
         <h2 data-i18n="urdu.great"></h2>
         <div id="win-stars" class="stars" dir="ltr"></div>
+        <p id="win-note" class="win-note"></p>
         <div class="row">
           <button id="btn-win-again" class="big reset">↺</button>
           <button id="btn-win-map" class="big go" data-i18n="urdu.done"></button>
         </div>
+      </div>
+    </div>
+
+    <div id="book" class="overlay" hidden>
+      <div class="card book-card">
+        <h2 data-i18n="urdu.sticker.book"></h2>
+        <p id="book-count" class="sub"></p>
+        <div id="book-grid"></div>
+        <button id="btn-book-close" class="round close" aria-label="✕">✕</button>
       </div>
     </div>
 
