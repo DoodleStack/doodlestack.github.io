@@ -10,11 +10,11 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/tinker-trail/favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/tinker-trail/apple-touch-icon.png" />
   <link rel="manifest" href="icons/tinker-trail/app.webmanifest" />
-  <script type="module" crossorigin src="./assets/main-DK6UU-C2.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/view-DpFuodhr.js">
-  <link rel="modulepreload" crossorigin href="./assets/persist-xftvtKIk.js">
-  <link rel="modulepreload" crossorigin href="./assets/all-DTRaDqbN.js">
-  <link rel="stylesheet" crossorigin href="./assets/persist-cI_9xFyq.css">
+  <script type="module" crossorigin src="./assets/main-BTooXTrX.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/view-CGI18qaN.js">
+  <link rel="modulepreload" crossorigin href="./assets/persist-BnKQX84R.js">
+  <link rel="modulepreload" crossorigin href="./assets/all-Bb1Da6Is.js">
+  <link rel="stylesheet" crossorigin href="./assets/persist-VXAmBNt-.css">
   <link rel="stylesheet" crossorigin href="./assets/arabic-400-QkgqGt6C.css">
 </head>
 <body>
@@ -30,14 +30,19 @@
 
     <!-- Level picker -->
     <section id="home" class="screen center" hidden>
+      <!-- Pictures of the week's theme drift down behind the home screen (src/season/ui.js). -->
+      <div id="deco" class="deco" aria-hidden="true"></div>
       <button id="btn-profile" class="chip" data-i18n-aria="profiles.switch"></button>
       <button id="btn-voice" class="round look-btn voice-btn" data-i18n-aria="set.speech">🗣️</button>
       <button id="btn-lang" class="round look-btn lang-btn" data-i18n-aria="set.lang">🌐</button>
       <button id="btn-look" class="round look-btn" data-i18n-aria="look.title">🎨</button>
-      <!-- First view: one big start, the worlds, and a small shelf for everything else. -->
+      <!-- First view: today's path and the week's adventure side by side, the worlds, and a small shelf for the rest. -->
       <div id="home-main" class="home-col">
         <h1 class="home-title" data-i18n="app.title"></h1>
-        <button id="btn-start" class="big go home-start" hidden></button>
+        <div class="home-hero">
+          <button id="btn-start" class="big go home-start" hidden></button>
+          <div id="week-slot" class="week-slot"></div>
+        </div>
         <div id="world-tabs" class="world-cards"></div>
         <div id="home-actions" class="row wrap home-more" hidden></div>
       </div>
@@ -94,6 +99,10 @@
         <button id="btn-grown-back" class="round" data-i18n-aria="grown.back">⬅️</button>
         <h2 data-i18n="grown.title"></h2>
       </header>
+      <!-- Who the corner is about, then four groups, then the tabs of the chosen group. -->
+      <div id="grown-who" class="who" role="group" data-i18n-aria="set.player"></div>
+      <nav id="grown-groups" class="groups"></nav>
+      <p id="grown-about" class="note about"></p>
       <nav class="tabs" id="grown-tabs">
         <button data-tab="settings" data-i18n="grown.tab.settings"></button>
         <button data-tab="progress" data-i18n="grown.tab.progress"></button>
@@ -104,7 +113,6 @@
         <div class="panel" data-panel="settings">
           <p id="set-none" data-i18n="set.none" hidden></p>
           <div id="set-form" class="form">
-            <label><span data-i18n="set.player"></span><select id="set-player"></select></label>
             <label><span data-i18n="set.name"></span><input id="set-name" maxlength="16" autocomplete="off" /></label>
             <label><span data-i18n="set.avatar"></span><div id="set-avatar" class="avatars small"></div></label>
             <label><span data-i18n="set.lang"></span><select id="set-lang"></select></label>
@@ -112,6 +120,8 @@
               <option value="auto" data-i18n="theme.auto"></option><option value="day" data-i18n="theme.day"></option><option value="night" data-i18n="theme.night"></option></select></label>
             <label><span data-i18n="set.intensity"></span><select id="set-intensity">
               <option value="bright" data-i18n="intensity.bright"></option><option value="calm" data-i18n="intensity.calm"></option></select></label>
+            <label><span data-i18n="set.seasonal"></span><select id="set-seasonal">
+              <option value="on" data-i18n="opt.on"></option><option value="off" data-i18n="opt.off"></option></select></label>
             <label><span data-i18n="set.vision"></span><select id="set-vision">
               <option value="standard" data-i18n="vision.standard"></option><option value="cb" data-i18n="vision.cb"></option></select></label>
             <label><span data-i18n="set.speech"></span><select id="set-speech">
