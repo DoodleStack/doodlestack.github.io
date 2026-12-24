@@ -8,9 +8,11 @@ Static site served by GitHub Pages. Each app lives in its own folder.
 - Urdu Trail, learning Urdu: https://doodlestack.github.io/tinker-trail/urdu/
 - Nazra, reading the Quran: https://doodlestack.github.io/tinker-trail/nazra/
 - TAPE, the family music player: https://doodlestack.github.io/tape/
+- Plan to 3D, open a house plan and walk through it: https://doodlestack.github.io/plan-to-3d/
 
 ## Folders
 
 - `tinker-trail/` is the built output of [DoodleStack/tinker-trail](https://github.com/DoodleStack/tinker-trail) (`npm run build`, then copy `dist/` here).
 - `bounce-lab/` redirects to `tinker-trail/` (the app's earlier name).
 - `tape/` is a copy of `web/player/` from [DoodleStack/TAPE](https://github.com/DoodleStack/TAPE), made by its `python tools/publish_pages.py <this checkout>`. Do not edit it here. `tape/config.json` belongs to this site and is kept by that tool.
+- `plan-to-3d/` is one built file, made by the plan-to-3D tool's `npm run build`. Do not edit it here.
