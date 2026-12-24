@@ -7,8 +7,10 @@ Static site served by GitHub Pages. Each app lives in its own folder.
 - Tinker Trail, a learning game for active kids: https://doodlestack.github.io/tinker-trail/
 - Urdu Trail, learning Urdu: https://doodlestack.github.io/tinker-trail/urdu/
 - Nazra, reading the Quran: https://doodlestack.github.io/tinker-trail/nazra/
+- TAPE, the family music player: https://doodlestack.github.io/tape/
 
 ## Folders
 
 - `tinker-trail/` is the built output of [DoodleStack/bounce-lab](https://github.com/DoodleStack/bounce-lab) (`npm run build`, then copy `dist/` here).
 - `bounce-lab/` redirects to `tinker-trail/` (the app's earlier name).
+- `tape/` is a copy of `web/player/` from [DoodleStack/TAPE](https://github.com/DoodleStack/TAPE), made by its `python tools/publish_pages.py <this checkout>`. Do not edit it here. `tape/config.json` belongs to this site and is kept by that tool.
