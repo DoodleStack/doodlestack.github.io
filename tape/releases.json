@@ -1,5 +1,5 @@
 {
- "version": "2.36.0",
+ "version": "2.37.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -14,6 +14,7 @@
   "icon-512.png",
   "icon.svg",
   "index.html",
+  "kids.js",
   "language.js",
   "library.js",
   "lists.js",
@@ -41,6 +42,22 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.37.0",
+   "date": "2026-12-30",
+   "lead": "Covers that are not for children: a child sees a plain tile instead of a cover you marked or that may not be suitable. Until you mark a person as a child, nothing changes on any device. Every control that was on the screen is still there.",
+   "notes": [
+    "On the PC, Settings, People has a button Child beside each name. Anyone marked as a child sees a plain tile with initials instead of a hidden cover: in the song list, the player and its background, the playlists, the artist page, on the lock screen and on the car screen. Songs still play as before.",
+    "In a song's menu, Cover not for children hides its cover, on every song with the same picture and on the whole album. Children may see this cover takes it back. The mark belongs to the picture, so it stays when a song is moved or renamed.",
+    "TAPE also hides covers that may not be suitable until you have looked: songs the music catalogue marks as explicit, videos with an age limit, songs with \"Explicit\" or \"18+\" in the name, and a new cover on a song whose earlier cover you hid. The PC asks the catalogue about your songs by itself once there is a child, and sends it the artist and title for that.",
+    "Library tools, Covers and children on the PC shows the covers that wait for you, the hidden ones, the ones you said are fine, and the rest, with Fine and Hide under each.",
+    "A child gets no pictures from outside your library: none in Get new music, and the YouTube and SoundCloud players stay closed. A child cannot change covers.",
+    "A device where nobody was chosen is treated as a child's once there is a child, except the PC itself.",
+    "Children watch this screen in Settings, for the car or a family tablet, hides these covers whoever is listening.",
+    "You can set a code of 4 to 12 digits on the PC. A device then asks for it before it goes from a child to a grown-up.",
+    "Known limits: TAPE does not look at the pictures, so a bad cover without any of these signs shows until you mark it. The code stops a child in passing, not someone who opens the music folder. Other music apps still show the cover inside the file. The old address does not know any of this. The PC must run this version, and a mark made through Google Drive reaches other devices once the PC has taken it in. Not tried on a real phone lock screen or car, nor against the real catalogue."
+   ]
+  },
   {
    "version": "2.36.0",
    "date": "2026-12-30",

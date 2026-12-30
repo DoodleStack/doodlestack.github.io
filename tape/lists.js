@@ -11,10 +11,10 @@ import * as People from "./people.js";
  * @param {object} page
  *   $ (element by id), svg (icon by name), state (the page's shared state), settings (this device's store), people,
  *   rowsBox (the song list), source() (where the music is), sourceKind() ("drive" | "pc" | "browser"), driveSignedOut(),
- *   refresh, toast, download, newId, whoBy, showPlaylist, stationId(), longPressMs()
+ *   coverUrl(song) (the cover this person may see), refresh, toast, download, newId, whoBy, showPlaylist, stationId(), longPressMs()
  */
 export function createLists({ $, svg, state, settings, people, rowsBox, source, sourceKind, driveSignedOut,
-                              refresh, toast, download, newId, whoBy, showPlaylist, stationId, longPressMs }) {
+                              coverUrl, refresh, toast, download, newId, whoBy, showPlaylist, stationId, longPressMs }) {
   /** A new playlist: mine, shared as the PC's rules say. */
   function makeList(list, id, name) {
     const out = playlists.create(list, id, name);
@@ -190,7 +190,7 @@ export function createLists({ $, svg, state, settings, people, rowsBox, source, 
       const b = document.createElement("button"); b.type = "button"; b.className = "qkRow"; b.setAttribute("role", "checkbox"); b.setAttribute("aria-checked", inIt ? "true" : some ? "mixed" : "false");
       const art = document.createElement("span"); art.className = "qkArt"; const first = state.byId.get(pl.ids[0]);
       if (pl.icon) { art.textContent = pl.icon; art.classList.add("emoji"); }
-      else if (first) Promise.resolve(source().coverUrl(first)).then((u) => { if (u) art.style.backgroundImage = `url("${u}")`; }).catch(() => {});
+      else if (first) Promise.resolve(coverUrl(first)).then((u) => { if (u) art.style.backgroundImage = `url("${u}")`; }).catch(() => {});
       const text = document.createElement("span"); text.className = "qkText";
       const name = document.createElement("b"); name.textContent = pl.name; const n = document.createElement("small"); n.textContent = `${pl.ids.length} song${pl.ids.length === 1 ? "" : "s"}`;
       text.append(name, n); const tick = document.createElement("span"); tick.className = "qkTick";

@@ -292,6 +292,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <button id="sdLang" class="big">Change language</button>
     <button id="sdEdit" class="big hide">Edit name and tags</button>
     <button id="sdCover" class="big">Change the cover</button>
+    <button id="sdKids" class="big hide">Cover not for children</button>
     <button id="sdLabels" class="big">Labels…</button>
     <button id="sdTake" class="big hide">Remove from this playlist</button>
     <button id="sdKeep" class="big hide">Keep on this device</button>
@@ -348,6 +349,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
   </fieldset>
   <fieldset class="look"><legend>This device</legend>
     <div id="whoLine" class="line hide">Who is listening <b id="whoName"></b> <button id="whoChange">Change</button></div>
+    <label id="kidScreenLine" class="check hide"><input type="checkbox" id="kidScreen"> Children watch this screen (the car, a family tablet): hide covers that are not for children, whoever is listening</label>
     <label class="line">Name <input id="devName" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Dad's phone, Car"></label>
     <p class="dim">Sent with the songs you ask for or upload, so the PC can show who added what.</p>
     <div class="bar wrap"><button id="installBtn" class="primary hide">Install as an app</button></div>
@@ -368,6 +370,13 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <label class="line">Favourites <select id="polFav"><option value="both">Everyone's and each person's own</option><option value="shared">Only everyone's</option><option value="private">Only each person's own</option></select></label>
     <label class="line">Playlists <select id="polLists"><option value="both">Shared or private, as each owner chooses</option><option value="shared">Always shared</option><option value="private">Always private</option></select></label>
     <label class="check"><input type="checkbox" id="polNew"> Devices may add new people</label>
+    <div id="kidBox" class="hide">
+      <p class="dim">For a child, TAPE shows a plain tile instead of a cover that you marked or that may not be suitable, and no pictures from outside the library.
+        Mark a cover in the song's menu. Covers that may not be suitable wait for you in the list.</p>
+      <div class="bar wrap"><button id="kidCovers" type="button">Covers to look at…</button></div>
+      <label class="line">Code to leave a child's name <input id="kidCode" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="4 to 12 digits"><button id="kidCodeSet" type="button">Set</button></label>
+      <p id="kidCodeSays" class="dim" role="status"></p>
+    </div>
   </fieldset>
   <fieldset class="look"><legend>Playing on this device</legend>
     <div class="group"><b>Continue where I stopped</b>
@@ -520,6 +529,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <button id="tTabMoved" role="tab">Moved songs</button>
     <button id="tTabUsage" role="tab">Usage</button>
     <button id="tTabCovers" role="tab">Covers</button>
+    <button id="tTabKids" role="tab">Covers and children</button>
     <button id="tTabExport" role="tab">Export</button>
     <button id="tTabActivity" role="tab">Activity</button>
   </div>
@@ -585,6 +595,15 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <p class="dim">Looks songs up in the music catalogue and writes the cover, album, genre and year into the files (MP3 and M4A). Songs already handled are remembered and skipped next time.</p>
     <div class="choices column"><button id="tCoversMissing" class="big primary">Fill in missing covers and album info</button>
       <button id="tCoversUpgrade" class="big">Replace covers with square album art</button></div>
+  </div>
+  <div id="tKidsBox" class="hide">
+    <p class="dim">Covers under <b>To look at</b> and <b>Hidden</b> are not shown to anyone marked as a child in Settings, People. TAPE does not look at the pictures themselves:
+      it goes by songs the music catalogue marks as explicit, age limits where a song came from, and the song's name. Look through <b>No sign</b> too.</p>
+    <div class="bar"><button id="kcCheck" class="primary">Ask the catalogue about my songs</button></div>
+    <div id="kcFilters" class="chips" role="group" aria-label="Show covers"></div>
+    <p id="kcSays" class="status" role="status"></p>
+    <div id="kcGrid" class="kcGrid"></div>
+    <button id="kcMore" class="hide">Show more</button>
   </div>
   <div id="tActivityBox" class="hide">
     <p class="dim">Who asked for and added what. Kept on this PC only and shown only here. Names are the ones each device was given in its Settings.</p>
@@ -768,6 +787,13 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
   <label class="line">New <input id="whoNew" type="text" maxlength="40" autocomplete="off" placeholder="Your name"><button id="whoAdd" class="primary">Add</button></label>
   <p id="whoStatus" class="status" role="status"></p>
   <div class="actions"><button id="whoLater">Not now</button></div>
+</dialog>
+
+<dialog id="codeDialog">
+  <h2>Ask a grown-up</h2>
+  <label class="line">Code <input id="kcCode" type="password" inputmode="numeric" autocomplete="off" maxlength="12"><button id="kcCodeGo" class="primary">OK</button></label>
+  <p id="kcCodeSays" class="status" role="status"></p>
+  <div class="actions"><button id="kcCodeNo">Cancel</button></div>
 </dialog>
 
 <dialog id="removeDialog">

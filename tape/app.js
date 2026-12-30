@@ -20,6 +20,7 @@ import { range, withRange, moveCursor, edgeSpeed } from "./select.js";
 import { Tracker, follow as followFinger, decide, settleMs, COMMIT_SPEED } from "./motion.js";
 import { tapCounts, RESUME_MIN_S, resumes, notePosition, resumeAt, kindOf, KINDS, SPEEDS, SPEED_MIN, SPEED_MAX, SPEED_STEP, clampSpeed, speedLabel } from "./playback.js";
 import * as People from "./people.js";
+import { createKids } from "./kids.js";
 import * as Tel from "./telemetry.js";
 import * as Check from "./devcheck.js";
 import { makeProbes } from "./devprobes.js";
@@ -286,7 +287,8 @@ const drive = {
                   year: m?.year || "", genre: m?.genre || "", duration: m?.duration || 0, size: f.size, ext: f.name.split(".").pop().toLowerCase(),
                   added: m?.added || f.modified, fav: !!m?.fav, plays: m?.plays || 0, lastPlayed: m?.lastPlayed || 0,
                   lang: m?.lang || "", indexed: !!m, views: m?.views || 0, viewsChecked: m?.viewsChecked || "", viewsHistory: m?.viewsHistory || [], uploaded: m?.uploaded || "", source: m?.source || "",
-                  lufs: typeof m?.lufs === "number" ? m.lufs : null, labels: m?.labels || [] };
+                  lufs: typeof m?.lufs === "number" ? m.lufs : null, labels: m?.labels || [],
+                  pic: m?.pic || "", coverMark: m?.coverMark ?? null };
       if (m) { s.langs = m.langs || []; s.langSource = m.langSource || ""; }
       const o = this.overlay[f.file];
       if (o) {                                // a change sent from here that the PC has not taken in yet
@@ -296,6 +298,7 @@ const drive = {
           else { s.lang = o.lang; delete s.langs; s.indexed = false; }
         }
         if ("labels" in o) { if (m && JSON.stringify(m.labels || []) === JSON.stringify(o.labels)) { delete o.labels; overlayChanged = true; } else s.labels = o.labels; }
+        if ("coverMark" in o) { if (m && (m.coverMark === o.coverMark || (!o.coverMark && m.coverMark === "suspect"))) { delete o.coverMark; overlayChanged = true; } else s.coverMark = o.coverMark; }
         if (!Object.keys(o).length) delete this.overlay[f.file];
       }
       return s;
@@ -356,10 +359,12 @@ const drive = {
     if ("labels" in ch) { song.labels = ch.labels; msg.labels = ch.labels; }
     if (ch.artistLabels) msg.artistLabels = ch.artistLabels;
     if (ch.folderRule) msg.folderRule = ch.folderRule;
-    if ("fav" in ch || "lang" in ch || "labels" in ch) {
+    if ("coverMark" in ch) { msg.coverMark = ch.coverMark; msg.by = whoBy(); }
+    if ("fav" in ch || "lang" in ch || "labels" in ch || "coverMark" in ch) {
       const o = this.overlay[song.file] || (this.overlay[song.file] = {});
       if ("labels" in ch) o.labels = ch.labels;
       if ("fav" in ch) o.fav = ch.fav;
+      if ("coverMark" in ch) o.coverMark = ch.coverMark;
       if ("lang" in ch) o.lang = ch.lang || "";
       await settings.set("driveOverlay", this.overlay);
     }
@@ -627,11 +632,14 @@ function place(el, i, g) {
   el.style.left = g.w ? (i % g.cols) * g.w + "px" : ""; el.style.width = g.w ? g.w + "px" : ""; el.style.height = g.w ? g.h + "px" : "";
   el.classList.toggle("tile", !!g.w);
 }
+/** The cover of a song for whoever is looking: the only way to a cover on any screen, the lock screen and the car's included. */
+const coverUrl = async (song) => (kids.hides(song) ? null : source.coverUrl(song));
 function coverInto(cover, song) {
+  if (kids.hides(song)) { cover.textContent = initials(song); return; }
   const known = shownCovers.get(song.id);
   if (known) { const img = new Image(); img.alt = ""; img.decoding = "sync"; img.src = known; cover.append(img); return; }
   cover.textContent = initials(song);
-  source.coverUrl(song).then((url) => {
+  coverUrl(song).then((url) => {
     if (!url || !cover.isConnected) return;
     const img = new Image(); img.alt = "";
     img.onload = () => { shownCovers.set(song.id, url); if (cover.isConnected) cover.replaceChildren(img); };
@@ -858,10 +866,10 @@ async function loadPeople() {
   } catch (e) { got = null; }
   people.read = !!got && Array.isArray(got.profiles);
   const pending = await settings.get("profilePending", null);
-  if (people.read) { people.list = got.profiles; people.policy = { ...People.DEFAULT_POLICY, ...(got.policy || {}) }; await settings.set("peopleKnown", { list: people.list, policy: people.policy }); }
+  if (people.read) { people.list = got.profiles; people.policy = { ...People.DEFAULT_POLICY, ...(got.policy || {}) }; people.childCode = got.childCode || null; await settings.set("peopleKnown", { list: people.list, policy: people.policy, childCode: people.childCode }); }
   else if (!people.list.length) {                                               // signed out, offline or the PC is off: what this device saw last
     const known = await settings.get("peopleKnown", null);
-    if (known) { people.list = known.list || []; people.policy = { ...People.DEFAULT_POLICY, ...(known.policy || {}) }; }
+    if (known) { people.list = known.list || []; people.policy = { ...People.DEFAULT_POLICY, ...(known.policy || {}) }; people.childCode = known.childCode || null; }
   }
   people.admin = !!got?.admin;
   const who = People.whoAmI(kept, got, pending);
@@ -872,6 +880,7 @@ async function loadPeople() {
   if (people.me) for (const u of await settings.get("profileUnsent", [])) if (u.profile === people.me.id) mine = People.applyMine(mine, u.change);   // not sent yet: still mine
   useMine(mine);
   showWho();
+  kids.peopleRead();
   resendMine();
 }
 /**
@@ -943,11 +952,16 @@ function openWho() {
   if (!$("whoDialog").open) $("whoDialog").showModal();
 }
 async function chooseWho(p) {
+  if (!(await kids.mayBecome(p))) return;
+  await becomeWho(p);
+}
+async function becomeWho(p) {
   people.me = p; await settings.set("profile", p); try { localStorage.setItem("profileAsked", "1"); } catch (e) { /* this visit */ }
   $("whoDialog").close(); await loadPeople(); refresh(false); renderSettings(); toast(`Hello ${p.name}`);
 }
 $("whoAdd").onclick = async () => {
   const name = $("whoNew").value.trim(); if (!name) { $("whoNew").focus(); return; }
+  if (!(await kids.mayBecome({ name }))) return;
   const id = People.newProfileId();
   try {
     let p = { id, name };
@@ -958,7 +972,7 @@ $("whoAdd").onclick = async () => {
       await drive.drop([{ type: "change", profileNew: { id, name } }]);
       await settings.set("profilePending", { profile: id, newProfile: id, data: { fav: [], hidden: [] }, at: Date.now() });
     }
-    await chooseWho(p);
+    await becomeWho(p);
   } catch (e) { $("whoStatus").textContent = e.message; }
 };
 $("whoNew").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("whoAdd").click(); } });
@@ -998,10 +1012,12 @@ function renderPeopleSettings() {
     const s = state.all.find((x) => x.file === f);
     return rowOf(s ? s.title : f.split("/").pop(), s ? s.artist : "", [button("Show", async () => { await sendMine({ hide: { file: f, on: false } }); renderPeopleSettings(); refresh(false); }, "Show again")]);
   }));
-  $("peopleBox").classList.toggle("hide", !(source === desktop && people.admin));
+  kids.renderSettings();
+  $("peopleBox").classList.toggle("hide", !(source === desktop && people.admin) || !!people.me?.child);       // not while a child sits at the PC
   if (!people.admin) return;
   $("polFav").value = people.policy.favourites; $("polLists").value = people.policy.playlists; $("polNew").checked = !!people.policy.allowNewProfiles;
-  $("pplList").replaceChildren(...people.list.map((p) => rowOf(p.name, p.id === people.me?.id ? "this device" : "", [
+  $("pplList").replaceChildren(...people.list.map((p) => rowOf(p.name, [p.child ? "child" : "", p.id === people.me?.id ? "this device" : ""].filter(Boolean).join(" · "), [
+    button(p.child ? "Not a child" : "Child", () => peopleAdmin({ action: "child", id: p.id, child: !p.child }), p.child ? `${p.name} is not a child` : `${p.name} is a child`),
     button("Rename", async () => { const n = prompt("New name", p.name); if (n) { await peopleAdmin({ action: "rename", id: p.id, name: n }); } }, "Rename " + p.name),
     button("Remove", async () => { if (confirm(`Remove ${p.name}? Their own favourites and hidden songs go; shared playlists stay.`)) await peopleAdmin({ action: "remove", id: p.id }); }, "Remove " + p.name)])));
   if (!people.list.length) $("pplList").textContent = "Nobody yet. Each device asks who is listening the first time.";
@@ -1208,9 +1224,23 @@ function openFolderRule(folder) {
 // ---------- playlists: lists.js (the windows), liststore.js and listsync.js (saving) ----------
 const listsUi = createLists({
   $, svg, state, settings, people, rowsBox, source: () => source, sourceKind: () => sourceKind(), driveSignedOut: () => source === drive && !tokenValid(driveToken),
-  refresh, toast, download, newId, whoBy, showPlaylist, stationId: () => STATION_ID, longPressMs: () => LONG_PRESS_MS,
+  coverUrl: (song) => coverUrl(song), refresh, toast, download, newId, whoBy, showPlaylist, stationId: () => STATION_ID, longPressMs: () => LONG_PRESS_MS,
 });
 const { makeList, save: saveLists, load: loadLists, poll: pollLists, openMenu: openPlaylistMenu, openQuick } = listsUi;
+
+// ---------- covers and children: kids.js ----------
+const kids = createKids({
+  $, state, settings, people, toast, button, postJson, follow, reload: () => reload(),
+  where: () => (source === local ? "browser" : source === drive ? "drive" : people.admin ? "pc" : "lan"),
+  change: (song, ch) => source.change(song, source === drive ? ch : { ...ch, by: whoBy() }),
+  readPeople: async () => (source === drive ? (tokenValid(driveToken) ? profilesFile("profiles.json") : null) : (await fetch("api/profiles", { cache: "no-store" })).json()),
+  repaint() {
+    draw(true); const now = state.byId.get(state.current); if (now) showNowPlaying(now);
+    if ($("findDialog").open) renderFind(); if ($("infoDialog").open) $("infoDialog").close(); if ($("listenDialog").open) $("listenDialog").close(); if ($("coverDialog").open) $("coverDialog").close();
+  },
+});
+$("sdKids").onclick = () => { const s = state.byId.get(state.menuFor); $("songDialog").close(); if (s) kids.markFromMenu(s); };
+$("kidCovers").onclick = () => { $("setDialog").close(); toolsTab("kids"); $("toolsDialog").showModal(); };
 
 // ---------- favourites and the song menu ----------
 function showNowFav() {
@@ -1252,7 +1282,7 @@ function openSongMenu(song) {
   $("sdHide").classList.toggle("hide", source === local);
   const both = People.ownHearts(people.policy, people.me?.id) && People.sharedHearts(people.policy, people.me?.id);
   $("sdFavAll").classList.toggle("hide", !both); $("sdFavAll").textContent = song.fav ? "Not a favourite for everyone" : "Favourite for everyone";
-  $("sdKeep").classList.toggle("hide", source !== drive);
+  $("sdKeep").classList.toggle("hide", source !== drive); kids.showInMenu(song);
   $("sdEdit").classList.toggle("hide", source !== desktop);
   $("sdReveal").classList.toggle("hide", !(source === desktop && tools.places));
   $("sdArtist").textContent = song.artist ? `${song.artist}: songs and more` : "This artist";
@@ -1265,6 +1295,7 @@ const coverBust = {};                      // PC: song id → time a new cover w
 let coverPick = {};                        // Drive: song id → picture chosen here, shown until the PC has stored it
 let coverFor = null;
 function openCover(song) {
+  if (kids.on()) { toast("Ask a grown-up to change the cover"); return; }
   coverFor = song; $("cvFor").textContent = [song.title, song.artist].filter(Boolean).join(" · ");
   $("cvQuery").value = [song.artist, song.album || song.title].filter(Boolean).join(" "); $("cvGrid").replaceChildren(); $("cvStatus").textContent = "";
   $("coverDialog").showModal(); searchCovers();
@@ -1660,7 +1691,7 @@ async function showNowPlaying(song) {
   showNowFav();
   if (lyrics.open) showLyrics();
   $("npTitle").textContent = song.title; $("npArtist").textContent = song.artist || "Unknown artist";
-  const url = await source.coverUrl(song);
+  const url = await coverUrl(song);
   $("npCover").hidden = false; $("npCover").src = placeholderArt(song);          // shown until (or instead of) the real cover
   if (url) { $("npCover").onload = () => { $("npCover").hidden = false; }; $("npCover").onerror = () => { $("npCover").onerror = null; $("npCover").src = placeholderArt(song); }; $("npCover").src = url; }
   $("player").style.setProperty("--art", `url("${url ? new URL(url, location.href).href.replace(/"/g, "%22") : placeholderArt(song)}")`);      // the big player's backdrop
@@ -2224,8 +2255,8 @@ function stopPreview() { find.preview.pause(); find.previewing = ""; showPreview
 function findRow(song) {
   const row = document.createElement("div"); row.className = "frow" + (song.preview ? " playable" : "") + (song.preview && find.previewing === song.preview ? " sampling" : "");
   if (song.preview) row.onclick = (e) => { if (!e.target.closest("button, a, input, select")) playSample(song); };
-  const img = song.art ? new Image() : document.createElement("div");
-  if (song.art) { img.loading = "lazy"; img.alt = ""; img.src = song.art; img.onerror = () => { img.style.visibility = "hidden"; }; } else img.className = "ph";
+  const pic = kids.outside(song.art), img = pic ? new Image() : document.createElement("div");
+  if (pic) { img.loading = "lazy"; img.alt = ""; img.src = pic; img.onerror = () => { img.style.visibility = "hidden"; }; } else img.className = "ph";
   const text = document.createElement("div"); text.className = "text";
   const title = document.createElement("div"); title.className = "title"; title.textContent = song.title;
   const sub = document.createElement("div"); sub.className = "artist";
@@ -2518,7 +2549,7 @@ $("fPrevStop").onclick = () => { stopPreview(); renderFind(); };
 // details of a found song
 function songInfo(song) {
   find.info = song;
-  const img = $("inArt"); img.hidden = !song.art; if (song.art) img.src = song.art.replace("/200x200bb.", "/600x600bb.");
+  const img = $("inArt"), art = kids.outside(song.art); img.hidden = !art; if (art) img.src = art.replace("/200x200bb.", "/600x600bb."); else img.removeAttribute("src");
   $("inTitle").textContent = song.title; $("inArtist").textContent = song.artist || "Unknown artist";
   const facts = [["Album", song.album], ["Year", song.year], ["Genre", song.genre], ["Length", song.duration ? clock(song.duration) : ""],
                  [/soundcloud\.com/.test(song.url || "") ? "Plays" : "Views", song.views ? views(song.views) : ""], ["Likes", song.likes ? views(song.likes) : ""],
@@ -2539,6 +2570,7 @@ $("inLike").onclick = () => { $("infoDialog").close(); newSongsLike(find.info); 
 /** Play a found song with the player of the site it is on (YouTube, SoundCloud), in a small window. */
 function listenTo(song) {
   const src = embedUrl(song.url || song.link); if (!src) return;
+  if (kids.on()) { toast("This opens the other site's own player with its pictures, so it stays closed for children"); return; }
   if (!player.paused) player.pause();
   stopPreview();
   find.info = song;
@@ -3232,7 +3264,7 @@ scroller.addEventListener("scroll", saveView, { passive: true });
 // ---------- new songs appear by themselves (other devices, finished downloads) ----------
 const LIVE_MS = { desktop: 30000, drive: 60000 };
 let liveBusy = false;
-const libraryPrint = (list) => list.map((x) => `${x.id}:${x.title}:${x.artist}:${x.fav ? 1 : 0}:${x.lang || ""}:${x.album || ""}`).join("|");
+const libraryPrint = (list) => list.map((x) => `${x.id}:${x.title}:${x.artist}:${x.fav ? 1 : 0}:${x.lang || ""}:${x.album || ""}:${x.pic || ""}:${x.coverMark ?? "?"}`).join("|");
 async function liveCheck() {
   if (liveBusy || source === local || document.hidden || !state.all.length) return;
   liveBusy = true;
@@ -3240,8 +3272,10 @@ async function liveCheck() {
     const fresh = await source.list();
     if (libraryPrint(fresh) !== libraryPrint(state.all)) {
       const before = new Set(state.all.map((x) => x.id)), added = fresh.filter((x) => !before.has(x.id));
+      const now = state.byId.get(state.current), hid = !!now && kids.hides(now);
       state.all = fresh; state.byId = new Map(fresh.map((x) => [x.id, x]));
       refresh();
+      const same = state.byId.get(state.current); if (same && kids.hides(same) !== hid) showNowPlaying(same);       // marked on another device while it plays
       if (added.length) toast(added.length === 1 ? `New: ${added[0].title}` : `${added.length} new songs`);
     }
   } catch (e) { /* offline or signed out: try again next time */ }
@@ -3462,7 +3496,7 @@ function openArtist(name) {
                              plays ? `played ${plays}×` : "", langs.join(" · ")].filter(Boolean).join(" · ");
   const av = $("arAvatar"); av.textContent = name.slice(0, 2).toUpperCase();
   const withCover = songs.find((s) => !s.noCover);
-  if (withCover) source.coverUrl(withCover).then((url) => { if (url && artistView.name === name) { const img = new Image(); img.alt = ""; img.src = url; img.onload = () => av.replaceChildren(img); } });
+  if (withCover) coverUrl(withCover).then((url) => { if (url && artistView.name === name) { const img = new Image(); img.alt = ""; img.src = url; img.onload = () => av.replaceChildren(img); } });
   for (const id of ["arPlay", "arShuffle", "arQueue", "arShow"]) $(id).disabled = !songs.length;
   if (!$("artistDialog").open) $("artistDialog").showModal();
   artistTab(artistView.tab);
@@ -3737,8 +3771,8 @@ $("lyricsPanel").addEventListener("keydown", (e) => { if (e.key === "Escape") se
 player.addEventListener("timeupdate", () => followLyrics(false));
 
 // ---------- library tools on the PC: import, duplicates, low quality ----------
-const TOOL_TABS = { usage: "tTabUsage", marked: "tTabMarked", moved: "tTabMoved", name: "tTabName", activity: "tTabActivity", import: "tTabImport", watch: "tTabWatch", follow: "tTabFollow", dup: "tTabDup", low: "tTabLow", check: "tTabCheck", covers: "tTabCovers", export: "tTabExport" };
-const TOOL_BOXES = { usage: "tUsageBox", marked: "tMarkedBox", moved: "tMovedBox", name: "tNameBox", activity: "tActivityBox", import: "tImportBox", watch: "tWatchBox", follow: "tFollowBox", low: "tLowBox", check: "tCheckBox", covers: "tCoversBox", export: "tExportBox" };
+const TOOL_TABS = { usage: "tTabUsage", marked: "tTabMarked", moved: "tTabMoved", name: "tTabName", activity: "tTabActivity", import: "tTabImport", watch: "tTabWatch", follow: "tTabFollow", dup: "tTabDup", low: "tTabLow", check: "tTabCheck", covers: "tTabCovers", kids: "tTabKids", export: "tTabExport" };
+const TOOL_BOXES = { usage: "tUsageBox", marked: "tMarkedBox", moved: "tMovedBox", name: "tNameBox", activity: "tActivityBox", import: "tImportBox", watch: "tWatchBox", follow: "tFollowBox", low: "tLowBox", check: "tCheckBox", covers: "tCoversBox", kids: "tKidsBox", export: "tExportBox" };
 const CHECK_LABELS = { cover: "Cover", album: "Album", year: "Year", genre: "Genre", language: "Language", popularity: "Views", loudness: "Loudness", lyrics: "Lyrics" };
 const ACTION_LABEL = { upgrade: "Get a better copy", copy: "Copy in", skip: "Skip" };
 const tools = { tab: "import", places: null, job: null, timer: 0, scan: null, scanId: "", choice: new Map(), names: new Map(),
@@ -3764,6 +3798,7 @@ function toolsTab(tab) {
   if (tab === "watch") loadWatched();
   if (tab === "export") loadExport();
   if (tab === "check") loadCheck();
+  if (tab === "kids") kids.loadReview();
   renderTools();
 }
 function follow(job, done) {                       // poll a job until it ends
@@ -4076,7 +4111,7 @@ async function listenStart() {
     if (!got.match) { $("lsText").textContent = "Not recognised. " + Object.values(got.errors || {}).join("; "); $("lsAgain").classList.remove("hide"); return; }
     heardNow.match = got.match;
     $("lsTitle").textContent = got.match.title; $("lsArtist").textContent = got.match.artist; $("lsAlbum").textContent = [got.match.album, got.match.year].filter(Boolean).join(" · ");
-    $("lsCover").hidden = !got.match.cover_url; if (got.match.cover_url) $("lsCover").src = got.match.cover_url;
+    const pic = kids.outside(got.match.cover_url); $("lsCover").hidden = !pic; if (pic) $("lsCover").src = pic; else $("lsCover").removeAttribute("src");
     $("lsFound").classList.remove("hide"); $("lsText").textContent = got.have ? "You already have this song." : "";
     $("lsGet").classList.toggle("hide", !!got.have); $("lsAgain").classList.remove("hide");
   } catch (e) { $("lsText").textContent = "Could not look it up: " + e.message; $("lsAgain").classList.remove("hide"); }
@@ -4896,7 +4931,7 @@ async function start() {
   telFileId = await settings.get("telemetryFile", ""); $("telOn").checked = (await settings.get("telemetryOn", true)) !== false;
   deviceName = await settings.get("deviceName", "") || guessName();
   lastCheck = await settings.get("deviceCheck", null); showLastCheck(); setTimeout(offerCheck, CHECK_OFFER_MS);
-  await listsUi.loadUse(); coverPick = await settings.get("coverPick", {}); station.recent = await settings.get("stations", []);
+  await listsUi.loadUse(); await kids.start(); coverPick = await settings.get("coverPick", {}); station.recent = await settings.get("stations", []);
   await loadPlaying();
   if (!cloud.clientId && looksLikeClientId(site.googleClientId || "")) { cloud.clientId = site.googleClientId.trim(); await saveCloud(); }
   const setup = /[#&]setup=([\w-]+)/.exec(location.hash);
