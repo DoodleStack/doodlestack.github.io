@@ -21,6 +21,8 @@ A music player that runs in any modern browser (phone, computer, car screen). So
 | `library.js` | Search (accents ignored), sorting, next/previous with shuffle and repeat, formatting. |
 | `update.js`, `version.js`, `releases.json` | About TAPE. `version.js` (the version of the code beside it) and `releases.json` (newest version, served files, release history) are written by `python tools/release_notes.py` from `pyproject.toml` and `CHANGELOG.md`; never edit them by hand. `update.js` compares versions, picks the notes a device has not seen, and reads the note a page leaves for itself before a reload. |
 | `listsync.js` | Saving playlists that several devices change: a change as steps, read again, apply, write, read once more. Rules for versions and deleted playlists. |
+| `devcheck.js` | "Check this device": the nine tests and their order, how a test ends (Works, Does not work, Not possible here, one next step), the record that is kept, when the check is offered (`CHECK_AFTER`). No browser calls. |
+| `devprobes.js` | The tests themselves: each tries the real thing in this browser. Gets what it needs from the page as `deps`. |
 | `liststore.js` | The playlists of this device: what waits to be saved, the rounds with the stored playlists, looking for other devices' changes, restore and bring back. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline use and "install as app" where the browser offers it. |
 | `dev/` | Checks run with Node, one file per module: `node web/player/dev/test_library.mjs` and so on. `test_tags.mjs` makes its own sample files with ffmpeg. `python -m pytest` runs them all when Node is installed (`tests/test_player_page.py`). |

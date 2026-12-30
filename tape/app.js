@@ -19,6 +19,8 @@ import { Tracker, follow as followFinger, decide, settleMs, COMMIT_SPEED } from 
 import { TAP_GUARD_MS, tapCounts, RESUME_MIN_S, resumes, notePosition, resumeAt, kindOf, KINDS, SPEEDS, SPEED_MIN, SPEED_MAX, SPEED_STEP, clampSpeed, speedLabel } from "./playback.js";
 import * as People from "./people.js";
 import * as Tel from "./telemetry.js";
+import * as Check from "./devcheck.js";
+import { makeProbes } from "./devprobes.js";
 import { FOLDERS_AZ } from "./library.js";
 import { stationFrom, ALPHA_SORTS, LETTERS_FROM, letterIndex, LIST_ICONS, cleanIcon } from "./library.js";
 import { groupKey, fold, listenEvent, shuffleWeight, listeningSummary, SKIP_BEFORE } from "./library.js";
@@ -141,6 +143,8 @@ const local = {
   listsKey: "ids", listsWhere: () => "browser",
   listsFrom: (stored) => stored.filter((p) => p && p.id && Array.isArray(p.ids)), listsTo: (list) => list,
   async readLists() { const lists = await settings.get("playlists", []); if (!Array.isArray(lists)) throw new Error("the playlists kept in this browser cannot be read"); return { lists }; },
+  /** "Check this device": can this place be written to? A small note beside the playlists, read back. The playlists are not touched. */
+  async checkWrite() { const t = Date.now(); await settings.set("checkWrite", t); if ((await settings.get("checkWrite", 0)) !== t) throw new Error("this browser does not keep what TAPE writes"); },
   writeLists: (lists) => settings.set("playlists", lists),
   ...fileSafety(async () => ({ data: await settings.get("playlistSafety", {}) }), (data) => settings.set("playlistSafety", data)),
 };
@@ -167,6 +171,10 @@ const desktop = {
     const lists = (await r.json()).playlists;
     if (!Array.isArray(lists)) throw new Error("the PC's answer was not a list of playlists");
     return { lists };
+  },
+  async checkWrite() {
+    const r = await fetch("api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device: deviceId }) });
+    if (!r.ok || !(await r.json()).ok) throw new Error("the PC could not write into the music folder");
   },
   async writeLists(lists) {
     const r = await fetch("api/playlists", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -406,6 +414,12 @@ const drive = {
     if (!drive.playerId) drive.playerId = await d.folder(cloud.folderId, PLAYER_DIR);
     await d.put(drive.playerId, SAFETY_FILE, JSON.stringify(data), "application/json", seen.id || "");
   }),
+  async checkWrite() {
+    const d = await api(), name = `device-check-${String(deviceId || "device").slice(0, 6)}.json`, text = JSON.stringify({ at: Date.now() });
+    if (!this.playerId) this.playerId = await d.folder(cloud.folderId, PLAYER_DIR);
+    const had = await d.child(this.playerId, name), id = await d.put(this.playerId, name, text, "application/json", had ? had.id : "");
+    if (await (await d.get(id)).text() !== text) throw new Error("Google Drive did not keep what TAPE wrote");
+  },
   /** Write the playlists. seen is what readLists gave: the rest of the file is kept, and the file as it was is copied once first. */
   async writeLists(lists, seen) {
     const d = await api();
@@ -756,6 +770,7 @@ async function sendUsage() {
   const look = document.documentElement.dataset.size || (carLike() ? "car" : touchy() ? "touch" : "mouse");
   const r = Tel.report({ id: deviceId, name: deviceName, person: people.me?.name, source: source.name || (source === desktop ? "pc" : "drive"),
                          screen: `${innerWidth}x${innerHeight}`, look, ua: navigator.userAgent }, tel, summary);
+  if (Check.isRecord(lastCheck)) r.check = lastCheck;
   try {
     if (source === desktop) await fetch("api/telemetry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r), keepalive: true });
     else if (tokenValid(driveToken)) {
@@ -788,6 +803,11 @@ function renderUsage() {
     list("Most played", (r.listening?.songs || []).slice(0, 5).map(([n, s]) => `${n} (${hm(s)})`));
     list("Skipped often", (r.listening?.skipped || []).slice(0, 5).map(([n, sk, st]) => `${n} (${sk} of ${st})`));
     list("Used most", Object.entries(c).filter(([k]) => !k.startsWith("play:")).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, n]) => `${k.replace(/^btn:/, "").replace(/^swipe:/, "swipe ").replace(/^tab:/, "tab ")} ×${n}`));
+    if (Check.isRecord(r.check)) {
+      const k = r.check, bad = k.lines.filter((l) => l && l.state !== Check.WORKS);
+      const b = document.createElement("b"); b.className = "usageCheck"; b.textContent = `Device check ${when(k.at)} · TAPE ${k.version || "?"} · ${k.browser || "?"} · ${Check.tally(k)}`; parts.push(b);
+      if (bad.length) { const ol = document.createElement("ol"); ol.className = "habitList"; for (const l of bad) { const li = document.createElement("li"); li.textContent = Check.lineText(l); ol.append(li); } parts.push(ol); }
+    } else parts.push(line("Device check: not run on this device yet."));
     list("Errors", (r.errors || []).slice(-5).reverse().map((e) => `${e.m} (×${e.n}, last ${when(e.last)})`));
     card.append(...parts); return card;
   }));
@@ -1882,7 +1902,10 @@ player.addEventListener("timeupdate", () => {
 });
 player.addEventListener("play", setPlayIcon);
 player.addEventListener("pause", setPlayIcon);
-player.addEventListener("ended", () => { closeListen(true); goNext(false); });
+player.addEventListener("ended", () => {
+  if (document.hidden) player.addEventListener("playing", () => { if (document.hidden) Tel.count(tel, "play:next-hidden"); }, { once: true });
+  closeListen(true); goNext(false);
+});
 window.addEventListener("pagehide", () => { closeListen(false); noteResume(); });
 player.addEventListener("pause", () => noteResume());
 player.addEventListener("error", () => {
@@ -3683,24 +3706,31 @@ $("mute").onclick = toggleMute;
   if (!guard.chosen) player.addEventListener("playing", () => setTimeout(() => { if (!guard.chosen) toast(`TAPE's volume starts at ${Math.round(guard.master * 100)}% on this device`); }, 6000), { once: true });
 })();
 // Does this browser really turn things down? Some say so and do not. Only an ear can tell: two soft tones, one question.
-$("volTest").onclick = async () => {
+async function volTones() {
   player.pause(); stopPreview();
   const url = URL.createObjectURL(toneBlob()), one = async (level) => {
     const a = document.createElement("audio"); guard.setLevel(a, () => level); a.src = url;
     try { await a.play(); await new Promise((r) => { a.onended = r; setTimeout(r, 2500); }); } catch (e) { /* blocked: said elsewhere */ }
   };
-  $("volTest").disabled = true; $("volAsk").classList.add("hide"); $("volTestSays").textContent = "Playing two soft tones…";
   await one(1); await new Promise((r) => setTimeout(r, 350)); await one(0.12);
-  URL.revokeObjectURL(url); $("volTest").disabled = false;
+  URL.revokeObjectURL(url);
+}
+/** What the person heard. No: from now on TAPE turns the sound down itself here (or says it cannot). Gives what to tell them. */
+function volAnswer(yes) {
+  if (yes) { Tel.count(tel, "volume:test-ok"); return { ok: true, text: "Good. TAPE's volume works on this device." }; }
+  const was = guard.strong; Tel.count(tel, was ? "volume:test-fail-strong" : "volume:test-fail");
+  guard.setStrong(true); showVolumeNow();
+  const [note, next] = was ? ["TAPE cannot control the loudness in this browser", "Please use another browser on this device and tell whoever looks after TAPE."]
+    : ["this browser ignores the volume, so from now on TAPE turns the sound down itself here", "Run the check once more."];
+  return { ok: false, text: `${note[0].toUpperCase()}${note.slice(1)}. ${next}`, note, next };
+}
+$("volTest").onclick = async () => {
+  $("volTest").disabled = true; $("volAsk").classList.add("hide"); $("volTestSays").textContent = "Playing two soft tones…";
+  await volTones(); $("volTest").disabled = false;
   $("volTestSays").textContent = "Was the second tone much quieter than the first?"; $("volAsk").classList.remove("hide");
 };
-$("volYes").onclick = () => { $("volAsk").classList.add("hide"); $("volTestSays").textContent = "Good. TAPE's volume works on this device."; Tel.count(tel, "volume:test-ok"); };
-$("volNo").onclick = () => {
-  $("volAsk").classList.add("hide"); Tel.count(tel, guard.strong ? "volume:test-fail-strong" : "volume:test-fail");
-  $("volTestSays").textContent = guard.strong ? "TAPE cannot control the loudness in this browser. Please use another browser on this device and tell whoever looks after TAPE."
-    : "This browser ignores the volume. From now on TAPE turns the sound down itself here. Run the check once more.";
-  guard.setStrong(true); showVolumeNow();
-};
+$("volYes").onclick = () => { $("volAsk").classList.add("hide"); $("volTestSays").textContent = volAnswer(true).text; };
+$("volNo").onclick = () => { $("volAsk").classList.add("hide"); $("volTestSays").textContent = volAnswer(false).text; };
 try { levelOn = localStorage.getItem("level") !== "off"; } catch (e) { /* default on */ }
 $("levelOn").checked = levelOn;
 $("levelOn").onchange = () => { levelOn = $("levelOn").checked; try { localStorage.setItem("level", levelOn ? "on" : "off"); } catch (e) { /* this visit */ } applyVolume(); };
@@ -4628,6 +4658,65 @@ function openSettings(tab) {
 let deviceName = "";
 const guessName = () => (carLike() ? "Car" : touchy() ? "Phone" : "Computer");
 $("devName").onchange = () => { deviceName = $("devName").value.trim().slice(0, 40); settings.set("deviceName", deviceName); };
+// ---------- check this device: devcheck.js decides, devprobes.js tests, here is only the window ----------
+let lastCheck = null, checkRun = 0, checkAnswer = null, checkProbes = null;
+const sourceKind = () => (source === drive ? "drive" : source === desktop ? "pc" : "browser");
+function showLastCheck() {
+  const stale = Check.isRecord(lastCheck) && Check.older(lastCheck.version, Check.CHECK_AFTER);
+  $("devCheckSays").textContent = Check.isRecord(lastCheck) ? `Last check ${new Date(lastCheck.at).toLocaleDateString()}: ${Check.tally(lastCheck)}.` + (stale ? " TAPE has changed since then: run it again." : "")
+    : "Tests the sound, playing, saving and the microphone on this device. It takes about a minute and plays soft sounds.";
+}
+function showCheck(lines, running) {
+  $("ckSite").classList.toggle("hide", !["youtube", "soundcloud"].includes(running));
+  $("ckLines").replaceChildren(...Check.STEPS.map((step) => {
+    const l = lines.find((x) => x.id === step.id), li = document.createElement("li"), name = document.createElement("b"), st = document.createElement("span");
+    li.dataset.id = step.id; li.dataset.state = l ? l.state : step.id === running ? "running" : "";
+    name.textContent = step.name; st.className = "ckState"; st.textContent = l ? Check.STATE_TEXT[l.state] + (l.note ? ` (${l.note})` : "") : step.id === running ? "Testing…" : "";
+    li.append(name, st);
+    if (l?.next) { const p = document.createElement("p"); p.className = "dim"; p.textContent = l.next; li.append(p); }
+    return li;
+  }));
+}
+function checkSaid(v) { const f = checkAnswer; checkAnswer = null; $("ckAsk").classList.add("hide"); if (f) f(v); }
+async function runDeviceCheck() {
+  checkSaid(null); checkProbes?.stop();                          // an earlier run that was left in the middle
+  const run = ++checkRun, stopped = () => run !== checkRun || !$("checkDialog").open;
+  $("ckAgain").disabled = true; $("ckStatus").textContent = "Testing. Please keep this window open.";
+  const probes = checkProbes = makeProbes({
+    guard, win: window, sourceKind: sourceKind(), quiet: () => { player.pause(); stopPreview(); }, tones: volTones, volumeAnswer: volAnswer,
+    testSong: () => (source === drive && state.all.find((s) => !kept.has(s.id))) || state.byId.get(state.current) || state.all[0] || null,
+    audioUrl: (song) => source.audioUrl(song), counts: () => tel.counts, frame: $("ckFrame"), cover: $("ckCover"), embedUrl,
+    saveTest: async () => { await source.readLists(); await source.checkWrite(); return listStore.status(); },
+  });
+  const ask = (step, question) => new Promise((done) => { $("ckQuestion").textContent = question; $("ckAsk").classList.remove("hide"); checkAnswer = done; $("ckYes").focus(); });
+  const lines = await Check.runCheck({ probes, ask, show: showCheck, stopped });
+  probes.stop();
+  if (run !== checkRun) return;
+  $("ckAgain").disabled = false;
+  if (lines.length < Check.STEPS.length) return;                // closed in the middle: nothing is kept
+  lastCheck = Check.record({ lines, name: deviceName, ua: navigator.userAgent, version: VERSION, source: sourceKind() });
+  await settings.set("deviceCheck", lastCheck); Tel.count(tel, "check:run"); showLastCheck();
+  $("ckStatus").textContent = `${Check.tally(lastCheck)}. ` + (source === local ? "The result is kept on this device."
+    : $("telOn").checked ? "The result goes to the PC with the usage notes." : "The result is kept on this device only, because sending usage notes is switched off in Settings.");
+  sendUsage();
+}
+function openCheck() { showCheck([], ""); $("ckAsk").classList.add("hide"); $("checkDialog").showModal(); runDeviceCheck(); }
+$("devCheck").onclick = openCheck;
+$("ckAgain").onclick = runDeviceCheck;
+$("ckYes").onclick = () => checkSaid(true); $("ckNo").onclick = () => checkSaid(false); $("ckSkip").onclick = () => checkSaid(null);
+$("ckClose").onclick = () => $("checkDialog").close();
+// The close event can arrive after the window was opened again: then the new run goes on.
+$("checkDialog").addEventListener("close", () => { if ($("checkDialog").open) return; checkRun++; checkSaid(null); checkProbes?.stop(); $("ckStatus").textContent = ""; });
+const CHECK_OFFER_MS = 20000, CHECK_OFFER_AGAIN_MS = 60000, CHECK_OFFER_PAUSED_MS = 4000;
+/** After an update that touched sound, sign-in or storage: offer the check once. Never while music plays or a window is open. */
+async function offerCheck() {
+  const offered = await settings.get("checkOffered", "");
+  if (!Check.shouldOffer({ mark: Check.CHECK_AFTER, offered, last: lastCheck, playing: false })) return;
+  if (!Check.shouldOffer({ mark: Check.CHECK_AFTER, offered, last: lastCheck, playing: !player.paused })) { player.addEventListener("pause", () => setTimeout(offerCheck, CHECK_OFFER_PAUSED_MS), { once: true }); return; }
+  if (document.querySelector("dialog[open]")) { setTimeout(offerCheck, CHECK_OFFER_AGAIN_MS); return; }
+  await settings.set("checkOffered", Check.CHECK_AFTER);
+  toast("TAPE was updated. Check that everything works on this device?", { label: "Check", run: openCheck });
+}
 let installAsk = null;
 window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installAsk = e; renderInstall(); });
 window.addEventListener("appinstalled", () => { installAsk = null; renderInstall(); toast("Installed. Start it from your home screen or apps."); });
@@ -4942,6 +5031,7 @@ async function start() {
   deviceId = await settings.get("deviceId", ""); if (!deviceId) { deviceId = People.newProfileId() + People.newProfileId().slice(0, 2); await settings.set("deviceId", deviceId); }
   telFileId = await settings.get("telemetryFile", ""); $("telOn").checked = (await settings.get("telemetryOn", true)) !== false;
   deviceName = await settings.get("deviceName", "") || guessName();
+  lastCheck = await settings.get("deviceCheck", null); showLastCheck(); setTimeout(offerCheck, CHECK_OFFER_MS);
   listUse = await settings.get("playlistUse", {}); coverPick = await settings.get("coverPick", {}); station.recent = await settings.get("stations", []);
   await loadPlaying();
   if (!cloud.clientId && looksLikeClientId(site.googleClientId || "")) { cloud.clientId = site.googleClientId.trim(); await saveCloud(); }

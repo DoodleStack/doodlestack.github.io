@@ -1,10 +1,12 @@
 {
- "version": "2.31.1",
+ "version": "2.32.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
   "app.js",
   "db.js",
+  "devcheck.js",
+  "devprobes.js",
   "drive.js",
   "find.js",
   "handoff.js",
@@ -36,6 +38,21 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.32.0",
+   "date": "2026-12-30",
+   "lead": "Check this device: one button that tries, on the device in your hand, the things that differ from browser to browser. Every control that was on the screen is still there.",
+   "notes": [
+    "Settings, under This device, has a new button Check this device. It runs nine tests one after the other: volume, playing from Drive, seeking, next song with the screen locked, starting without internet, saving a playlist, microphone, the YouTube window and the SoundCloud window. It takes about a minute and plays two soft tones and a few seconds of a song, quietly.",
+    "Every line ends as Works, Does not work or Not possible here. A line that does not work says one thing to do next. Two things only a person can judge are asked as a yes or no question (was the second tone much quieter; has the next song started with the screen locked), and a question can be skipped.",
+    "The volume check that was already in Settings is the first test and its button stays where it was. The answer \"No\" does the same as before: from then on TAPE turns the sound down itself in that browser.",
+    "TAPE now notices when the next song starts while the screen is off or TAPE is behind another app. Once it has seen that on a device, the check says Works without asking.",
+    "The save test reads the playlists and writes a small note beside them (_player/device-check.json on the PC, _player/device-check-<device>.json in Drive) and reads it back. The playlists themselves are not written.",
+    "The result is kept on the device with its name, the browser, the date and the TAPE version. It travels with the usage notes, so the PC shows it in Tools, Usage, on the card of each device, with the lines that need doing. With \"Send how the player is used here\" switched off it stays on the device.",
+    "After an update that changed sound, sign-in or storage, TAPE offers the check once with a short message. It waits until no music plays and no window is open.",
+    "For whoever maintains TAPE: CHECK_AFTER in web/player/devcheck.js is the newest version after which the check is offered. Raise it in a release that touches sound, sign-in or storage."
+   ]
+  },
   {
    "version": "2.31.1",
    "date": "2026-12-30",

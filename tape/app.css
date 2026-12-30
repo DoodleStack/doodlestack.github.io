@@ -925,3 +925,18 @@ body:not(.np) #queueBtn { display: inline-flex !important; }
 .rsRow > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .rsRow small { color: var(--dim); font-size: var(--fs-s); }
 .rsRow button { flex: none; }
+
+/* Check this device: one line per test, its result on the right, the next step under it. */
+.ckList { list-style: none; margin: 6px 0 12px; padding: 0; }
+.ckList li { display: grid; grid-template-columns: minmax(42%, 1fr) auto; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line, rgba(128, 128, 128, .2)); }
+.ckList li:last-child { border-bottom: 0; }
+.ckList li p { grid-column: 1 / -1; margin: 0; }
+.ckState { color: var(--dim); text-align: right; }
+.ckList li[data-state="works"] .ckState { color: var(--ok, #2e9e5b); }
+.ckList li[data-state="fails"] .ckState { color: var(--bad, #d9534f); font-weight: 600; }
+.ckAsk { padding: 12px; margin: 0 0 12px; border-radius: var(--r); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ckAsk p { margin: 0 0 10px; }
+#ckSite { position: relative; height: 120px; margin: 0 0 12px; }
+#ckFrame { width: 100%; height: 100%; border: 0; border-radius: var(--r); background: #000; }
+#ckCover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: var(--card); border-radius: var(--r); }
+#ckCover.hide, #ckSite.hide { display: none; }

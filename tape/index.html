@@ -338,6 +338,8 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <p class="dim">Sent with the songs you ask for or upload, so the PC can show who added what.</p>
     <div class="bar wrap"><button id="installBtn" class="primary hide">Install as an app</button></div>
     <label id="telLine" class="check hide"><input type="checkbox" id="telOn" checked> Send how the player is used here to the PC (counts, songs played, errors; no searches or sign-ins)</label>
+    <div class="bar wrap"><button id="devCheck" type="button">Check this device</button></div>
+    <p id="devCheckSays" class="dim" role="status"></p>
     <div id="hiddenLine" class="hide"><div class="line">Hidden songs <b id="hiddenN"></b> <button id="hiddenShow">Show again…</button></div><div id="hiddenList" class="flist hide"></div></div>
     <p id="installInfo" class="dim"></p>
   </fieldset>
@@ -628,6 +630,15 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
   <div class="actions"><button id="fClose">Close</button></div>
 </dialog>
 
+<dialog id="checkDialog">
+  <h2>Check this device</h2>
+  <p id="ckStatus" class="dim" role="status"></p>
+  <ol id="ckLines" class="ckList"></ol>
+  <div id="ckAsk" class="ckAsk hide"><p id="ckQuestion"></p>
+    <div class="bar wrap"><button id="ckYes" type="button" class="primary">Yes</button> <button id="ckNo" type="button">No</button> <button id="ckSkip" type="button">Skip this test</button></div></div>
+  <div id="ckSite" class="hide"><iframe id="ckFrame" title="Test of a site's player" allow="autoplay; encrypted-media"></iframe><div id="ckCover"><p role="status">Setting the volume…</p></div></div>
+  <div class="actions"><button id="ckAgain" type="button">Run again</button> <button id="ckClose" type="button">Close</button></div>
+</dialog>
 <dialog id="restoreDialog">
   <h2>Restore playlists</h2>
   <p id="rsStatus" class="dim" role="status"></p>
