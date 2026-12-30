@@ -1,5 +1,5 @@
 {
- "version": "2.34.0",
+ "version": "2.35.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -16,6 +16,7 @@
   "index.html",
   "language.js",
   "library.js",
+  "lists.js",
   "liststore.js",
   "listsync.js",
   "lyrics.js",
@@ -39,6 +40,12 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.35.0",
+   "date": "2026-12-30",
+   "lead": "Nothing changes on the screen. The playlist part of the player now has a file of its own, and every rule of the volume guard has a test that notices when it is broken.",
+   "notes": []
+  },
   {
    "version": "2.34.0",
    "date": "2026-12-30",
