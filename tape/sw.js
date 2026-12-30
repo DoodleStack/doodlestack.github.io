@@ -1,5 +1,5 @@
 /* Keeps the player usable without internet. Network first, so a new version always wins; the saved copy is the fallback. */
-var CACHE = "music-v57";
+var CACHE = "music-v58";
 /* How long to wait for the network before the saved copy is shown. */
 var NET_WAIT_MS = 3000;
 var FILES = ["./", "app.css", "tape.css", "tape.js", "icon.svg", "app.js", "volume.js", "version.js", "update.js", "releases.json", "db.js", "tags.js", "library.js", "shuffle.js", "listsync.js", "liststore.js", "lists.js", "songs.js", "details.js", "tools.js", "listen.js", "parts.js", "devcheck.js", "devprobes.js", "language.js", "find.js", "lyrics.js", "voice.js", "handoff.js", "youtube.js", "wave.js", "playback.js", "motion.js", "select.js", "people.js", "kids.js", "telemetry.js", "drive.js", "qr.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
@@ -18,6 +18,15 @@ function tidy() {
   }).catch(function () { /* next time */ });
 }
 self.addEventListener("activate", function (e) { e.waitUntil(tidy().then(function () { return self.clients.claim(); })); });
+/* A song link shared to the installed app opens "./?title=…&text=…&url=…". Those words are for the page on this device, which reads
+   them from its own address; the site only has to send the page, so they are taken out of what is asked of it (and of the saved copy's name). */
+var SHARED = ["title", "text", "url"];      // the names in manifest.webmanifest, share_target
+function withoutShared(request, url) {
+  if (request.mode !== "navigate" || !SHARED.some(function (k) { return url.searchParams.has(k); })) { return request; }
+  var bare = new URL(url.href);
+  SHARED.forEach(function (k) { bare.searchParams.delete(k); });
+  return new Request(bare.href, { credentials: "same-origin", cache: request.cache });
+}
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   // Songs in Google Drive: the page asks for ./drive-stream?id=…&t=…; this adds the sign-in to the request and
@@ -32,15 +41,16 @@ self.addEventListener("fetch", function (e) {
   }
   if (e.request.method !== "GET" || url.origin !== location.origin) { return; }
   if (e.request.mode === "navigate") { e.waitUntil(tidy()); }      // the version before this one may have saved a last file after it was replaced
+  var ask = withoutShared(e.request, url);
   // Network first, but a slow or stuck connection (car hotspot, weak signal) must not leave the page white: after NET_WAIT_MS the
   // saved copy is used, and the fresh one is still saved for next time when it arrives.
   e.respondWith(new Promise(function (resolve) {
     var done = false;
     function give(r) { if (!done && r) { done = true; resolve(r); } }
-    function saved() { return caches.open(CACHE).then(function (c) { return c.match(e.request, { ignoreSearch: true }); }); }
+    function saved() { return caches.open(CACHE).then(function (c) { return c.match(ask, { ignoreSearch: true }); }); }
     var timer = setTimeout(function () { saved().then(give); }, NET_WAIT_MS);
-    fetch(e.request).then(function (r) {
-      if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
+    fetch(ask).then(function (r) {
+      if (r.ok) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(ask, copy); }); }
       clearTimeout(timer); give(r);
     }, function () {
       clearTimeout(timer); saved().then(function (c) { give(c || Response.error()); });

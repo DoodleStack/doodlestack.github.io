@@ -1,5 +1,5 @@
 {
- "version": "2.40.0",
+ "version": "2.40.1",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -46,6 +46,15 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.40.1",
+   "date": "2026-12-30",
+   "lead": "What you share to TAPE from another app stays on your device. Every control that was on the screen is still there.",
+   "notes": [
+    "Sharing a song link to the installed app on Android (from Shazam, for example) put the shared words into the address asked of the site TAPE comes from, so GitHub received them. TAPE now takes them out first. Sharing works as before.",
+    "Limit: this needs the copy of TAPE that the app keeps on the device. If the browser's data was cleared, the first share after that can still reach the site."
+   ]
+  },
   {
    "version": "2.40.0",
    "date": "2026-12-30",
