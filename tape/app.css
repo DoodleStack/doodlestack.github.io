@@ -36,7 +36,7 @@
 /* phones and tablets: touch-sized, still not bulky */
 @media (pointer: coarse) { :root { --fs: 16px; --fs-s: 13.5px; --fs-l: 18px; --ctl: 44px; --ctl-s: 36px; --icon: 22px; --row: 64px; --cover: 46px; --play: 56px; } }
 /* big touch screens (a car's display, a large tablet): targets near the 76 px that car guidelines ask for */
-@media (pointer: coarse) and (min-width: 1000px) { :root { --fs: 19px; --fs-s: 16px; --fs-l: 22px; --ctl: 64px; --ctl-s: 50px; --icon: 30px; --row: 84px; --cover: 62px;
+@media (pointer: coarse) and (min-width: 1000px) { :root { --fs: 19px; --fs-s: 16px; --fs-l: 22px; --ctl: 64px; --ctl-s: 56px; --icon: 30px; --row: 84px; --cover: 62px;
   --gap: 12px; --r: 14px; --play: 84px; --tile: 180px; --tile-text: 60px; } }
 /* chosen in Settings → Look → Size */
 :root[data-size="compact"] { --tile: 112px; --tile-text: 42px; --gap: 8px; --r: 10px; --fs: 14px; --fs-s: 12.5px; --fs-l: 16px; --ctl: 34px; --ctl-s: 28px; --icon: 19px; --row: 54px; --cover: 40px; --play: 46px; }
@@ -721,7 +721,7 @@ dialog { border-radius: var(--r-sheet); }
 
 /* =========================================== touch screens that report a mouse (set on the first touch): same sizes as other touch screens */
 :root[data-touch]:not([data-size]) { --fs: 16px; --fs-s: 13.5px; --fs-l: 18px; --ctl: 44px; --ctl-s: 36px; --icon: 22px; --row: 64px; --cover: 46px; --play: 56px; --seek-pad: 14px; }
-@media (min-width: 1000px) { :root[data-touch]:not([data-size]) { --fs: 19px; --fs-s: 16px; --fs-l: 22px; --ctl: 64px; --ctl-s: 50px; --icon: 30px; --row: 84px; --cover: 62px;
+@media (min-width: 1000px) { :root[data-touch]:not([data-size]) { --fs: 19px; --fs-s: 16px; --fs-l: 22px; --ctl: 64px; --ctl-s: 56px; --icon: 30px; --row: 84px; --cover: 62px;
   --gap: 12px; --r: 16px; --r-row: 18px; --r-cover: 14px; --play: 84px; --tile: 180px; --tile-text: 60px; } }
 #scroller, #scroller:focus, #scroller:focus-visible, main:focus-visible { outline: none !important; }
 
@@ -940,3 +940,7 @@ body:not(.np) #queueBtn { display: inline-flex !important; }
 #ckFrame { width: 100%; height: 100%; border: 0; border-radius: var(--r); background: #000; }
 #ckCover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: var(--card); border-radius: var(--r); }
 #ckCover.hide, #ckSite.hide { display: none; }
+/* A playlist's row in the playlist window: the name takes the room, the ⋮ keeps the size of a button (it was stretched to the
+   full width by the rule for menu rows, which pushed the name to a sliver and made the window scroll sideways). */
+.choices.column .plRow .plOpen { width: auto; flex: 1 1 0; min-width: 0; }
+.choices.column .plRow .icon { width: var(--ctl); min-width: var(--ctl); flex: 0 0 var(--ctl); padding: 0; justify-content: center; }

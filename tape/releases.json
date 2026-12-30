@@ -1,5 +1,5 @@
 {
- "version": "2.32.0",
+ "version": "2.33.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -38,6 +38,20 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.33.0",
+   "date": "2026-12-30",
+   "lead": "Car size: everything can be touched over at least 56 px, and a list of all controls is kept by a test. Every control that was on the screen is still there.",
+   "notes": [
+    "On a car screen (a touch screen at least 1000 px wide, or Size \"Large (car)\" in Settings) every button, tick box, pick and slider can now be touched over at least 56 px in both directions, on the main screen and in every window.",
+    "The heart and the ⋯ on a song tile look the same (32 px) but take a touch 13 px around them. A touch just beside one of them now lands on that button and no longer starts the song.",
+    "The position bar and the volume bar keep their thin line and take a touch over a band 56 px high. The layout around them does not move.",
+    "The X that closes a window is a 56 px button at car size (it was 32 px). Small buttons that were 50 px are 56 px. Tick boxes and round choices have rows 56 px high, sliders in windows too.",
+    "Fixed: in the car the buttons of the top bar shrank from 56 to 40 px after the first touch of the screen, and stayed that way.",
+    "Fixed, on every size: in the playlist window the ⋮ of a playlist was stretched over the whole row, which squeezed the name into a sliver and made the window scroll sideways.",
+    "For whoever maintains TAPE: tests/ui/controls.json lists every control that is on the screen on a phone, a tablet, a car screen and a computer, on seven screens. tests/ui/check_control_list.py fails when one of them is gone, and also when a new one is not in the list. A control only leaves the list with the operator's agreement."
+   ]
+  },
   {
    "version": "2.32.0",
    "date": "2026-12-30",

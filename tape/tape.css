@@ -272,3 +272,28 @@
 .abRel p { margin: 4px 0; font-size: var(--fs-s); line-height: 1.4; } .abRel ul { margin: 4px 0 0; padding-left: 1.2em; } .abRel li { margin: 3px 0; font-size: var(--fs-s); line-height: 1.4; }
 #aboutDialog .hide { display: none; }
 @media (max-width: 520px) { .noteBar > span { flex-basis: 100%; } .noteBar .icon { margin-left: auto; } .noteBar { padding: 10px 8px 8px 14px; } }
+
+/* ---- Car size: every control can be touched over at least 56 px (spec C1). The small round buttons on tiles keep their look and get a
+   larger area to touch around them (--hit on each side); the position and volume bars keep their thin line inside a
+   56 px band that takes no more room. A touch just beside the heart or the ⋯ of a tile lands on that button, not on
+   the tile, so it does not start the song (C2). --ctl-s is 56 px at this size (app.css).
+   The four buttons of a tile's menu are not meant: they fill the tile already, and a margin on them would lie over each other. */
+:root { --hit: 0px; }
+@media (pointer: coarse) and (min-width: 1000px) { :root:not([data-size="compact"]) { --hit: 13px; } }
+:root[data-size="large"] { --hit: 13px; }
+/* A touch screen is known by its first touch too (data-touch): the top bar keeps its car size then. */
+@media (min-width: 1000px) { :root[data-ui="v2"][data-touch]:not([data-size]) { --v2-pill: 56px; --v2-round: 60px; --v2-mini: 88px; } }
+.row.tile .icon:not(.tileActs *)::after { content: ""; position: absolute; inset: calc(var(--hit) * -.8) calc(var(--hit) * -.8) calc(var(--hit) * -1.2) calc(var(--hit) * -1.2); }
+/* The X of a window is a real 56 px button at this size: an invisible margin would lie over the buttons under it. */
+@media (pointer: coarse) and (min-width: 1000px) { :root:not([data-size="compact"]) .dlgX { width: 56px !important; min-width: 56px !important; min-height: 56px !important; height: 56px; } }
+:root[data-size="large"] .dlgX { width: 56px !important; min-width: 56px !important; min-height: 56px !important; height: 56px; }
+@media (pointer: coarse) and (min-width: 1000px) {
+  :root:not([data-size="compact"]) #seek, :root:not([data-size="compact"])[data-ui="v2"] body.np #seek { box-sizing: border-box; height: 56px; padding-block: 14px; margin-block: -14px; position: relative; z-index: 1; }
+  :root:not([data-size="compact"]) #volume { box-sizing: border-box; height: 56px; padding-block: 20px; margin-block: -20px; position: relative; z-index: 1; }
+  :root:not([data-size="compact"]) input[type=range]:not(#seek, #volume) { height: 56px; }
+  :root:not([data-size="compact"]) label:has(> input[type=checkbox], > input[type=radio]) { min-height: 56px; }
+}
+:root[data-size="large"] #seek, :root[data-size="large"][data-ui="v2"] body.np #seek { box-sizing: border-box; height: 56px; padding-block: 14px; margin-block: -14px; position: relative; z-index: 1; }
+:root[data-size="large"] #volume { box-sizing: border-box; height: 56px; padding-block: 20px; margin-block: -20px; position: relative; z-index: 1; }
+  :root[data-size="large"] input[type=range]:not(#seek, #volume) { height: 56px; }
+:root[data-size="large"] label:has(> input[type=checkbox], > input[type=radio]) { min-height: 56px; }
