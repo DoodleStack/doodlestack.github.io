@@ -570,11 +570,12 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <details><summary>Found again</summary><div id="sgLog" class="flist"></div></details>
   </div>
   <div id="tDetailsBox" class="hide">
-    <p class="dim">Listens to each song once and looks up who it is, with album, year, genre and cover. What is found is kept with the song in TAPE's own data; your music files are not changed.
+    <p class="dim">Listens to each song once and looks up who it is, with album, year, genre and cover. What is found is kept with the song in TAPE's own data.
       What a file already says is never replaced. Only a fingerprint (numbers computed from the sound) is sent, and the found name to the music catalogue. For many songs this takes hours; it can stop and go on any time.</p>
     <p id="sdtState" class="status" role="status"></p>
     <div class="bar wrap"><button id="sdtGo" class="primary" disabled>Find details</button>
-      <label class="check"><input type="checkbox" id="sdtAuto"> Go on by itself, also for new songs, while this PC runs</label></div>
+      <label class="check"><input type="checkbox" id="sdtAuto"> Go on by itself, also for new songs, while this PC runs</label>
+      <label class="check"><input type="checkbox" id="sdtTags"> Also write them into the music files that have none <span class="dim">(MP3 and M4A; the sound stays exactly the same; Drive uploads each changed file again)</span></label></div>
     <h3>Is this right?</h3>
     <div id="sdtAsk" class="flist"></div>
     <details><summary>Found</summary><div id="sdtFound" class="flist"></div></details>

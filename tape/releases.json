@@ -1,5 +1,5 @@
 {
- "version": "2.39.0",
+ "version": "2.40.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -46,6 +46,20 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.40.0",
+   "date": "2026-12-30",
+   "lead": "Found song details can now also go into the music files themselves, so other players show them too. The owner chose this. Every control that was on the screen is still there.",
+   "notes": [
+    "Library tools, Song details: album, year, genre and cover of songs TAPE is sure about are written into MP3 and M4A files. Only what a file does not have yet is added; what it says stays. File names, artist and title are not changed.",
+    "It happens at the end of \"Find details\" and after you press \"Right\". For details found earlier the button says \"Write details into … files\".",
+    "\"Also write them into the music files\" switches it off.",
+    "A file is never changed where it lies: TAPE changes a copy, checks that the sound is exactly the same, and only then puts it in place. A file that is in use is done later.",
+    "\"Not this song\" takes out again what TAPE wrote, but nothing you corrected yourself.",
+    "Playlists, hearts, loudness and the order by date stay as they are.",
+    "Limits: Google Drive uploads each changed file again. FLAC, WAV and other files are left alone; their details show in TAPE only."
+   ]
+  },
   {
    "version": "2.39.0",
    "date": "2026-12-30",
