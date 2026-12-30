@@ -25,6 +25,9 @@ A music player that runs in any modern browser (phone, computer, car screen). So
 | `devcheck.js` | "Check this device": the nine tests and their order, how a test ends (Works, Does not work, Not possible here, one next step), the record that is kept, when the check is offered (`CHECK_AFTER`). No browser calls. |
 | `devprobes.js` | The tests themselves: each tries the real thing in this browser. Gets what it needs from the page as `deps`. |
 | `lists.js` | The playlists on the screen: the playlist window, a playlist's own window, adding songs, what is not saved yet, Restore. `createLists(page)` gets what it needs from `app.js` and gives back what others may use. |
+| `tools.js` | Library tools on the PC: the window with its tabs, import and past imports, watched folders, followed links, duplicates, low quality, naming, checking, covers, export, usage, marked songs, activity. `createTools(page)`. |
+| `listen.js` | Listen: ten seconds from the microphone, and the name of the song. `createListen(page)`. |
+| `parts.js` | Shared by several windows: `postJson`, `rowOf`, `button`. No state. |
 | `liststore.js` | The playlists of this device: what waits to be saved, the rounds with the stored playlists, looking for other devices' changes, restore and bring back. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Offline use and "install as app" where the browser offers it. |
 | `dev/` | Checks run with Node, one file per module: `node web/player/dev/test_library.mjs` and so on. `test_tags.mjs` makes its own sample files with ffmpeg. `python -m pytest` runs them all when Node is installed (`tests/test_player_page.py`). |

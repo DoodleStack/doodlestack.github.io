@@ -1,5 +1,5 @@
 {
- "version": "2.38.0",
+ "version": "2.39.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -18,12 +18,14 @@
   "kids.js",
   "language.js",
   "library.js",
+  "listen.js",
   "lists.js",
   "liststore.js",
   "listsync.js",
   "lyrics.js",
   "manifest.webmanifest",
   "motion.js",
+  "parts.js",
   "people.js",
   "playback.js",
   "qr.js",
@@ -35,6 +37,7 @@
   "tape.css",
   "tape.js",
   "telemetry.js",
+  "tools.js",
   "update.js",
   "version.js",
   "voice.js",
@@ -43,6 +46,12 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.39.0",
+   "date": "2026-12-30",
+   "lead": "Nothing changes on the screen. The code of the library tools and of \"listen\" moved into files of its own, so later changes are safer.",
+   "notes": []
+  },
   {
    "version": "2.38.0",
    "date": "2026-12-30",
