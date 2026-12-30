@@ -9,7 +9,7 @@ const SPANS = [[/\btoday\b/, 1], [/\byesterday\b/, 2], [/\b(this|last|past) week
 const FILLER = /^(please |can you |could you |hey |ok |okay )+|( please| now| for me)+$/g;
 
 /**
- * What a sentence asks for: {do, query?, days?}. do is one of next, previous, pause, resume, favourite, lyrics,
+ * What a sentence asks for: {do, query?, days?}. do is one of next, previous, pause, resume, favourite, lyrics, again (this song once more), stopAfter,
  * shuffle (everything), favourites, recent (songs added in the last `days`), play (a song or artist named in `query`),
  * or "" when it is not understood.
  */
@@ -18,6 +18,8 @@ export function parseCommand(heard) {
   if (!t) return { do: "" };
   if (/^(next|skip)( (song|track|one))?$|^(play (the )?)?next (song|track|one)$|^skip (this|it)( (song|one))?$/.test(t)) return { do: "next" };
   if (/^(previous|go back|back)( (song|track|one))?$|^(play (the )?)?(previous|last) (song|track|one)$/.test(t)) return { do: "previous" };
+  if (/^stop (after|when) (this|that|the) (song|one|track)( ends| is over| finishes)?$|^this is the last (song|one)$/.test(t)) return { do: "stopAfter" };
+  if (/^(play )?((this|that|it)( (song|one))? )?(once more|one more time|again)$|^repeat (this|that|it)( (song|one))? (once|one more time|once more)$/.test(t)) return { do: "again" };
   if (/^(pause|stop)( (the )?(music|song|playing))?$/.test(t)) return { do: "pause" };
   if (/^(play|resume|continue|go on)( (the )?(music|song|playing))?$/.test(t)) return { do: "resume" };
   if (/^(favou?rite|like|love|heart)( (this|it|that)( (song|one))?)?$|^add (this|it) to (my )?favou?rites$/.test(t)) return { do: "favourite" };

@@ -24,6 +24,7 @@ import { makeProbes } from "./devprobes.js";
 import { FOLDERS_AZ } from "./library.js";
 import { stationFrom, ALPHA_SORTS, LETTERS_FROM, letterIndex, LIST_ICONS, cleanIcon } from "./library.js";
 import { groupKey, fold, listenEvent, shuffleWeight, listeningSummary, SKIP_BEFORE } from "./library.js";
+import { MODES as SHUFFLE_MODES, modeOf, modeName, pickShuffled } from "./shuffle.js";
 import { LANGUAGE_CHARTS } from "./find.js";
 import { REGIONS, placeName, mergeCharts, topPlayed, topPlayedUrl, SEARCH_KINDS, COUNTRIES, catalogueUrl, topUrl, catalogueSongs, topSongs, stateLabel, isActive, getJson } from "./find.js";
 import { lrclibUrls, fromLrclib, lyricIndex } from "./lyrics.js";
@@ -105,6 +106,10 @@ const state = {
   playlistId: "",           // showing one playlist
   lists: [],                // playlists {id, name, ids}
   shuffle: false, repeat: "off", nameOrder: "title-artist",
+  shuffleMode: "mix",       // how shuffle chooses: an id of shuffle.js MODES
+  trail: [],                // ids in the order they were played, newest last: Previous under shuffle, and what the modes look back at
+  peek: null,               // the song shuffle has decided to play next: {from, order, mode, id}
+  once: "",                 // for the playing song only, not kept: "again" (it plays one more time) or "stop" (playing stops when it ends)
   current: null, order: [], upNext: [], played: new Set(),
   selecting: false, picked: new Set(),
   url: null,                // object URL of the playing song (browser storage only)
@@ -1170,7 +1175,7 @@ $("bPlay").onclick = () => { if (state.shown.length) { if (state.shuffle) toggle
 $("bShuffle").onclick = () => {
   if (!state.shown.length) return;
   if (!state.shuffle) toggleShuffle();
-  startFrom(state.shown[Math.floor(Math.random() * state.shown.length)].id);
+  startFrom(shuffleStart(state.shown.map((s) => s.id)));
 };
 $("bMore").onclick = () => {
   const pl = currentList();
@@ -1703,7 +1708,9 @@ async function playSong(id, position = 0, autoplay = true) {
   if (!got) { toast("This song's file is missing. Add it again."); return; }
   if (state.url) URL.revokeObjectURL(state.url);
   state.url = got.owned ? got.url : null;
+  if (id !== state.current && state.once) { state.once = ""; setModeIcons(); }          // "once more" and "stop after this song" belong to the song they were asked for
   state.current = id; state.played.add(id);
+  if (state.trail[state.trail.length - 1] !== id) { state.trail.push(id); if (state.trail.length > TRAIL_MAX) state.trail.shift(); }
   closeListen(false);
   player.src = got.url; applyVolume();
   if (position > 0) {
@@ -1838,16 +1845,44 @@ function goNext(manual) {
   if (stationPlaying() && station.list.length - station.list.indexOf(state.current) <= STATION_REFILL && !stationMore()) {
     station.used = new Set(station.list.slice(-STATION_REFILL)); stationMore();          // the library ran dry: start over, avoiding the last few
   }
+  if (!manual && state.once) {                                    // asked for this song only: once more, or stop here
+    const again = state.once === "again"; state.once = ""; setModeIcons();
+    if (again) playSong(state.current); else { player.pause(); player.currentTime = 0; toast("Stopped after this song"); }
+    return;
+  }
   let id = state.upNext.shift();
-  if (!id) id = nextId(state.order, state.current, { shuffle: state.shuffle, repeat: state.repeat, manual, played: state.played,
-                                                     weight: (one) => shuffleWeight(habits[habitKey(state.byId.get(one))]) });
+  if (!id && !(state.repeat === "one" && !manual)) id = peekShuffle();
+  if (!id) id = nextId(state.order, state.current, { shuffle: state.shuffle, repeat: state.repeat, manual, played: state.played, pick: shufflePick });
   if (id) playSong(id); else { player.pause(); player.currentTime = 0; }
+}
+/** Under shuffle, Previous is the song heard before this one; otherwise the one above in the list. */
+function previousSong() {
+  const t = state.trail, back = state.shuffle && t[t.length - 1] === state.current ? t[t.length - 2] : null;
+  return back && state.byId.has(back) ? back : previousId(state.order, state.current);
 }
 function goPrevious() {
   if (!state.current) return;
   if (player.currentTime > 4) { player.currentTime = 0; return; }
-  const id = previousId(state.order, state.current);
+  const id = previousSong();
+  if (state.shuffle && id === state.trail[state.trail.length - 2]) state.trail.splice(-2);      // stepping back: the trail gets shorter
   if (id) playSong(id);
+}
+// ---------- shuffle: how the next song is chosen (the modes are in shuffle.js) ----------
+const TRAIL_MAX = 200;
+const shuffleCtx = (current) => ({ mode: state.shuffleMode, song: (id) => state.byId.get(id), current, recent: state.trail.slice(-12), fav: favOf,
+                                   weight: (id) => shuffleWeight(habits[habitKey(state.byId.get(id))]) });
+const shufflePick = (pool) => pickShuffled(pool, shuffleCtx(state.current));
+/** The song to start a shuffled list with: the mode decides here too (a whole album starts at its first song). */
+const shuffleStart = (ids) => pickShuffled(ids, { ...shuffleCtx(null), recent: [] });
+/** The song shuffle plays next, decided once, so that Up next and a swipe show the song that then plays. Null when shuffle is off or all have played. */
+function peekShuffle() {
+  if (!state.shuffle || !state.current) return null;
+  const p = state.peek;
+  if (p && p.from === state.current && p.order === state.order && p.mode === state.shuffleMode && state.byId.has(p.id) && state.order.includes(p.id) && !state.played.has(p.id)) return p.id;
+  const pool = state.order.filter((id) => id !== state.current && !state.played.has(id));
+  const id = pool.length ? shufflePick(pool) : null;
+  state.peek = id ? { from: state.current, order: state.order, mode: state.shuffleMode, id } : null;
+  return id;
 }
 function togglePlay() {
   if (!state.current) { if (state.shown.length) startFrom(state.shown[0].id); return; }
@@ -1883,14 +1918,73 @@ function setPlayIcon() {
 }
 function setModeIcons() {
   $("shuffle").innerHTML = svg("shuffle"); $("shuffle").setAttribute("aria-pressed", String(state.shuffle));
-  $("repeat").innerHTML = svg(state.repeat === "one" ? "repeatOne" : "repeat"); $("repeat").setAttribute("aria-pressed", String(state.repeat !== "off"));
-  $("repeat").title = { off: "Repeat is off", all: "Repeating all", one: "Repeating this song" }[state.repeat];
+  $("shuffle").dataset.mode = state.shuffleMode;
+  $("shuffle").title = (state.shuffle ? `Shuffle: ${modeName(state.shuffleMode)}` : "Shuffle is off") + " (S; hold or Shift+S: choose how)";
+  $("repeat").innerHTML = svg(state.repeat === "one" ? "repeatOne" : "repeat") + (state.once ? `<span class="badge">${state.once === "again" ? "+1" : "■"}</span>` : "");
+  $("repeat").setAttribute("aria-pressed", String(state.repeat !== "off" || !!state.once));
+  $("repeat").dataset.once = state.once;
+  $("repeat").title = state.once ? ONCE_SAYS[state.once] : REPEAT_SAYS[state.repeat];
+  $("repeat").setAttribute("aria-label", "Repeat: " + $("repeat").title);
   $("favOnly").innerHTML = svg(state.favOnly ? "heart" : "heartOff"); $("favOnly").setAttribute("aria-pressed", String(state.favOnly));
+}
+const REPEAT_SAYS = { off: "Repeat is off", all: "Repeating all", one: "Repeating this song" };
+const ONCE_SAYS = { again: "This song plays once more", stop: "Stops after this song" };
+function setRepeat(mode) { state.repeat = mode; settings.set("repeat", mode); setModeIcons(); }
+/** "again" or "stop" for the song playing now; asking for the same again takes it back. */
+function setOnce(what) {
+  if (!state.current) { toast("Nothing is playing"); return; }
+  state.once = state.once === what ? "" : what;
+  if (state.once === "stop" && state.repeat !== "off") setRepeat("off");          // the operator: "Stop also means no repeats"
+  setModeIcons();
+  toast(state.once ? ONCE_SAYS[state.once] : what === "again" ? "Not once more after all" : "Playing goes on after this song");
+}
+function renderRepeat() {
+  const row = (name, hint, on, run, attr) => {
+    const b = document.createElement("button"), n = document.createElement("b"), h = document.createElement("small");
+    b.type = "button"; b.id = "rp-" + attr; b.dataset.repeat = attr; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on));
+    n.textContent = name; h.textContent = hint; b.append(n, h);
+    b.onclick = () => { run(); $("repeatDialog").close(); };
+    return b;
+  };
+  const mode = (id, name, hint) => row(name, hint, state.repeat === id, () => { if (id !== "off" && state.once === "stop") state.once = ""; setRepeat(id); toast(REPEAT_SAYS[id]); }, id);      // repeat and "stop after this song" rule each other out
+  $("rpList").replaceChildren(mode("off", "Off", "Playing stops at the end of the list."), mode("all", "Repeat all", "The list starts again at its end."),
+    mode("one", "Repeat this song", "The song playing plays again and again."));
+  const once = (id, name, hint) => { const b = row(name, hint, state.once === id, () => setOnce(id), id); b.setAttribute("role", "checkbox"); b.disabled = !state.current; return b; };
+  $("rpOnce").replaceChildren(once("again", "Once more", "This song plays one more time, then the next one."), once("stop", "Stop after this song", "Playing stops when this song ends. Repeat goes off."));
+}
+function openRepeat() { renderRepeat(); $("repeatDialog").showModal(); }
+/** A button with two uses: a tap, and holding it (or a right click) for its list. */
+function tapOrHold(b, tap, hold) {
+  let timer = 0, held = false;
+  b.addEventListener("pointerdown", () => { held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; navigator.vibrate?.(15); hold(); }, LONG_PRESS_MS); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(ev, () => clearTimeout(timer));
+  b.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(timer); if (!held) hold(); });
+  b.addEventListener("click", () => { if (held) { held = false; return; } tap(); });
 }
 function toggleShuffle() {
   state.shuffle = !state.shuffle; state.played = new Set(state.current ? [state.current] : []);
   settings.set("shuffle", state.shuffle); setModeIcons();
 }
+/** Choose how shuffle chooses; choosing turns shuffle on. Songs already played stay played. */
+function setShuffleMode(mode) {
+  state.shuffleMode = modeOf(mode); settings.set("shuffleMode", state.shuffleMode);
+  if (!state.shuffle) toggleShuffle(); else setModeIcons();
+}
+function renderShuffle() {
+  const row = (mode, name, hint, on) => {
+    const b = document.createElement("button"), n = document.createElement("b"), h = document.createElement("small");
+    b.type = "button"; b.id = "sh-" + mode; b.dataset.mode = mode; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(on));
+    n.textContent = name; h.textContent = hint; b.append(n, h);
+    b.onclick = () => {
+      if (mode === "off") { if (state.shuffle) toggleShuffle(); toast("Shuffle off"); } else { setShuffleMode(mode); toast("Shuffle: " + name); }
+      $("shuffleDialog").close();
+    };
+    return b;
+  };
+  $("shList").replaceChildren(row("off", "Off", "Songs play in the order of the list.", !state.shuffle),
+    ...SHUFFLE_MODES.map((m) => row(m.id, m.name, m.hint, state.shuffle && state.shuffleMode === m.id)));
+}
+function openShuffle() { renderShuffle(); $("shuffleDialog").showModal(); }
 let seeking = false, lastSaved = 0;
 player.addEventListener("timeupdate", () => {
   const d = player.duration || 0, t = player.currentTime || 0;
@@ -1942,7 +2036,11 @@ player.addEventListener("durationchange", applySeek);
 $("play").onclick = togglePlay;
 $("next").onclick = () => goNext(true);
 $("prev").onclick = goPrevious;
-$("shuffle").onclick = () => { toggleShuffle(); toast(state.shuffle ? "Shuffle on" : "Shuffle off"); };
+// A tap turns shuffle on or off, as before. Holding the button, a right click, Shift+S or "Change" in the message opens the list of modes.
+tapOrHold($("shuffle"), () => {
+  toggleShuffle();
+  if (state.shuffle) toast("Shuffle: " + modeName(state.shuffleMode), { label: "Change", run: openShuffle }); else toast("Shuffle off");
+}, openShuffle);
 
 // ---------- spoken commands: press the microphone and say "play …", "next", "pause", "play something I tagged last week" ----------
 // The browser turns speech into words (Chrome, Edge and Safari do; where it cannot, the button is not shown). voice.js decides what the words mean.
@@ -1952,7 +2050,7 @@ const voice = { on: null };
 function playThese(songs, shuffled) {
   if (!!state.shuffle !== !!shuffled) toggleShuffle();
   state.order = songs.map((s) => s.id); state.played.clear();
-  playSong(songs[shuffled ? Math.floor(Math.random() * songs.length) : 0].id);
+  playSong(shuffled ? shuffleStart(state.order) : songs[0].id);
 }
 /** Carry out what was heard; says what it did, or that it did not understand. */
 function obey(heard) {
@@ -1963,6 +2061,7 @@ function obey(heard) {
   else if (cmd.do === "resume") { if (player.paused) { if (state.current) togglePlay(); else if (all.length) playThese(all, true); } }
   else if (cmd.do === "favourite") { const s = state.byId.get(state.current); if (s && !s.fav) toggleFav(s); toast(s ? `Favourite: ${s.title}` : "Nothing is playing"); }
   else if (cmd.do === "lyrics") setLyricsOpen(true);
+  else if (cmd.do === "again" || cmd.do === "stopAfter") { const what = cmd.do === "again" ? "again" : "stop"; if (state.once !== what) setOnce(what); else toast(ONCE_SAYS[what]); }
   else if (cmd.do === "shuffle") { if (all.length) playThese(all, true); toast(all.length ? "Shuffling everything" : "No songs yet"); }
   else if (cmd.do === "favourites") { const favs = all.filter((s) => s.fav); if (favs.length) playThese(favs, true); toast(favs.length ? `Playing ${favs.length} favourites` : "No favourites yet"); }
   else if (cmd.do === "recent") {
@@ -2075,7 +2174,11 @@ $("handoffGo").onclick = () => {
   playSong(song.id, startAt(note));
 };
 $("voiceBtn").innerHTML = svg("mic"); $("voiceBtn").classList.toggle("hide", !Hearing); $("voiceBtn").onclick = hear;
-$("repeat").onclick = () => { state.repeat = { off: "all", all: "one", one: "off" }[state.repeat]; settings.set("repeat", state.repeat); setModeIcons(); toast($("repeat").title); };
+// A tap steps through off, all, this song, as before (and takes back "once more" or "stop after this song"). Holding the button opens the list with those two as well.
+tapOrHold($("repeat"), () => {
+  if (state.once) { state.once = ""; setModeIcons(); toast(REPEAT_SAYS[state.repeat], { label: "More", run: openRepeat }); return; }
+  setRepeat({ off: "all", all: "one", one: "off" }[state.repeat]); toast(REPEAT_SAYS[state.repeat], { label: "More", run: openRepeat });
+}, openRepeat);
 if ("mediaSession" in navigator) {
   const set = (action, fn) => { try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) { /* not supported here */ } };
   set("play", () => player.play()); set("pause", () => player.pause());
@@ -3001,8 +3104,8 @@ function stepTab(dir) {
 }
 /** The song a swipe would go to: the next (dir 1) or the previous (dir -1), or null. */
 function neighbourSong(dir) {
-  return dir > 0 ? (state.upNext[0] || nextId(state.order, state.current, { shuffle: false, repeat: state.repeat === "off" ? "off" : "all", manual: true, played: state.played }))
-                 : previousId(state.order, state.current);
+  return dir > 0 ? (state.upNext[0] || peekShuffle() || nextId(state.order, state.current, { shuffle: false, repeat: state.repeat === "off" ? "off" : "all", manual: true, played: state.played }))
+                 : previousSong();
 }
 const COVER_SWAP_MS = 700;                      // the incoming cover stays until the real one has loaded, at most this long
 /** The playing song slides away with the finger and the next (or previous) one slides in from the other side. */
@@ -3484,7 +3587,7 @@ function renderQueue() {
     return rowOf(s.title, s.artist || "Unknown artist", [play, up, rm]);
   }).filter(Boolean);
   $("quList").replaceChildren(...rows);
-  const nextUp = state.current && !state.upNext.length ? state.byId.get(nextId(state.order, state.current, { shuffle: false, repeat: state.repeat, manual: true, played: state.played })) : null;
+  const nextUp = state.current && !state.upNext.length ? state.byId.get(peekShuffle() || nextId(state.order, state.current, { shuffle: false, repeat: state.repeat, manual: true, played: state.played })) : null;
   $("quInfo").textContent = rows.length ? "These play before the rest of the list. ↑ moves a song up." :
     "Empty. Use Play next or Add to play queue in a song's menu." + (nextUp ? ` Next in the list: ${nextUp.title}.` : "");
   $("quClear").disabled = !rows.length;
@@ -3652,7 +3755,7 @@ $("arTabMine").onclick = () => artistTab("mine");
 $("arTabMore").onclick = () => artistTab("more");
 $("arClose").onclick = () => $("artistDialog").close();
 $("arPlay").onclick = () => { const songs = artistSongs(artistView.name); if (state.shuffle) toggleShuffle(); state.order = songs.map((s) => s.id); state.played.clear(); playSong(songs[0].id); };
-$("arShuffle").onclick = () => { const songs = artistSongs(artistView.name); if (!state.shuffle) toggleShuffle(); state.order = songs.map((s) => s.id); state.played.clear(); playSong(songs[Math.floor(Math.random() * songs.length)].id); };
+$("arShuffle").onclick = () => { const songs = artistSongs(artistView.name); if (!state.shuffle) toggleShuffle(); state.order = songs.map((s) => s.id); state.played.clear(); playSong(shuffleStart(state.order)); };
 $("arQueue").onclick = () => addToQueue(artistSongs(artistView.name).map((s) => s.id), false);
 $("arShow").onclick = () => { $("artistDialog").close(); showArtist(artistView.name); };
 
@@ -3738,7 +3841,7 @@ $("levelOn").onchange = () => { levelOn = $("levelOn").checked; try { localStora
 // ---------- keyboard shortcuts ----------
 const KEYS = [
   ["Space or K", "Play / pause"], ["N / P", "Next / previous song"], ["← / →", "Back / forward 10 seconds"],
-  ["+ / −", "Volume up / down"], ["M", "Mute / unmute"], ["S", "Shuffle on / off"], ["R", "Repeat: all → this song → off"],
+  ["+ / −", "Volume up / down"], ["M", "Mute / unmute"], ["S", "Shuffle on / off"], ["Shift+S", "Shuffle: choose how"], ["R", "Repeat: all → this song → off"], ["Shift+R", "Repeat: once more, or stop after this song"],
   ["F", "Favourite the playing song"], ["Y", "Lyrics"], ["Q", "Up next"], ["A", "Songs by the playing artist"], ["J", "Show the playing song in the list"],
   ["/ or Ctrl+F", "Search the library"], ["Esc", "Close the window, or leave the artist or playlist view"], ["?", "This list"],
 ];
@@ -3754,7 +3857,7 @@ document.addEventListener("keydown", (e) => {
   const song = state.byId.get(state.current);
   const act = {
     k: togglePlay, "+": () => setVolume(guard.master + 0.1), "=": () => setVolume(guard.master + 0.1), "-": () => setVolume(guard.master - 0.1),
-    m: toggleMute, s: () => $("shuffle").click(), r: () => $("repeat").click(), y: () => $("lyricsBtn").click(), q: () => $("queueBtn").click(),
+    m: toggleMute, s: () => (e.shiftKey ? openShuffle() : $("shuffle").click()), r: () => (e.shiftKey ? openRepeat() : $("repeat").click()), y: () => $("lyricsBtn").click(), q: () => $("queueBtn").click(),
     j: jumpToPlaying, f: () => { if (song) { toggleFav(song); toast(favOf(song) ? "Favourite" : "Not a favourite"); } }, a: () => { if (song) openArtist(song.artist); },
     "?": () => $("keysDialog").showModal(),
   }[e.key.toLowerCase()];
@@ -5126,8 +5229,9 @@ async function start() {
   $("fCountry").value = find.country; renderCountryChips(); $("find").insertAdjacentHTML("afterbegin", svg("find"));
   for (const [key, label] of Object.entries(SORTS)) $("sort").add(new Option(label, key));
   $("prev").innerHTML = svg("prev"); $("next").innerHTML = svg("next"); $("lists").innerHTML = svg("lists");
-  [state.sort, state.shuffle, state.repeat, state.nameOrder] = await Promise.all([
-    settings.get("sort", "added"), settings.get("shuffle", false), settings.get("repeat", "off"), settings.get("nameOrder", "title-artist")]);
+  [state.sort, state.shuffle, state.repeat, state.nameOrder, state.shuffleMode] = await Promise.all([
+    settings.get("sort", "added"), settings.get("shuffle", false), settings.get("repeat", "off"), settings.get("nameOrder", "title-artist"),
+    settings.get("shuffleMode", "mix").then(modeOf)]);
   if (!SORTS[state.sort]) state.sort = "added";
   $("sort").value = state.sort; $("nameOrder").value = state.nameOrder;
   setModeIcons(); setPlayIcon();

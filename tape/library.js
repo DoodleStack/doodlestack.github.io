@@ -119,7 +119,7 @@ export function view(all, o = {}) {
  * Pick the song to play after the current one.
  * @param {string[]} order    Song ids in display order.
  * @param {string} current    Id playing now.
- * @param {{shuffle:boolean, repeat:"off"|"all"|"one", manual:boolean, played:Set<string>, random?:()=>number}} opt
+ * @param {{shuffle:boolean, repeat:"off"|"all"|"one", manual:boolean, played:Set<string>, random?:()=>number, pick?:(pool:string[])=>string}} opt
  * @returns {string|null}     Next id, or null to stop.
  */
 // ---------- station: songs like one song, from the library ----------
@@ -195,6 +195,7 @@ export function nextId(order, current, opt) {
       pool = order.filter((id) => id !== current);
       if (!pool.length) return current;
     }
+    if (opt.pick) return opt.pick(pool);                          // the shuffle modes (shuffle.js) choose from what may play
     if (opt.weight) return weightedPick(pool, pool.map(opt.weight), opt.random || Math.random);
     return pool[Math.floor((opt.random || Math.random)() * pool.length)];
   }

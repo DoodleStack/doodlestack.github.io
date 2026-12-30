@@ -1,5 +1,5 @@
 {
- "version": "2.33.0",
+ "version": "2.34.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -25,6 +25,7 @@
   "playback.js",
   "qr.js",
   "select.js",
+  "shuffle.js",
   "sw.js",
   "tags.js",
   "tape.css",
@@ -38,6 +39,20 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.34.0",
+   "date": "2026-12-30",
+   "lead": "Ten kinds of shuffle, and two new choices on the repeat button: once more, and stop after this song. Every control that was on the screen is still there, and a tap on either button does what it did.",
+   "notes": [
+    "Shuffle: hold the button, or tap it and press Change in the message, for the list: Mix, Spread artists, Favourites more often, Least played, Not heard lately, Newest first, Most played, Stay in the mood, Whole albums, and Artist sets. One touch chooses. The choice is remembered on the device.",
+    "With every kind, no song plays twice until all have played, and songs you often skip come up less.",
+    "Whole albums play in the order of the list on the screen, not by track number: TAPE does not store track numbers. Songs without an album play one at a time.",
+    "Repeat: hold the button, or press More in the message, for the list. New are Once more (this song plays one more time, then the next one) and Stop after this song (it ends, nothing plays after it, and repeat goes off). Both are for the playing song only. The button shows +1 or ■ while one is set, and a tap takes it back.",
+    "You can also say \"once more\" or \"stop after this song\".",
+    "With shuffle on, Previous now goes back to the song you heard before, and Up next names the song that really comes next.",
+    "On a computer: Shift+S and Shift+R, or a right click, open the lists."
+   ]
+  },
   {
    "version": "2.33.0",
    "date": "2026-12-30",

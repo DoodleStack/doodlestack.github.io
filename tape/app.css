@@ -940,6 +940,16 @@ body:not(.np) #queueBtn { display: inline-flex !important; }
 #ckFrame { width: 100%; height: 100%; border: 0; border-radius: var(--r); background: #000; }
 #ckCover { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: var(--card); border-radius: var(--r); }
 #ckCover.hide, #ckSite.hide { display: none; }
+
+/* shuffle and repeat: a list of choices, two lines each. Shuffle has two columns where the screen is wide (the car), so the whole list shows without scrolling */
+.choices.twoLine { margin: 6px 0; }
+.choices.twoLine button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; align-content: center; justify-items: start; height: auto; min-width: 0; min-height: calc(var(--ctl) + 8px); padding: 6px 12px; white-space: normal; }
+.choices.twoLine button small { color: var(--dim); font-weight: 400; font-size: var(--fs-s); }
+.choices.twoLine button[aria-checked="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.choices.twoLine button[aria-checked="true"] b { color: var(--accent); }
+@media (min-width: 900px) { #shuffleDialog { width: min(860px, 94vw); } #shList { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; } }
+#repeatDialog h3 { margin: 12px 0 0; font-size: var(--fs-s); color: var(--dim); font-weight: 600; }
+#repeat .badge { font-size: 10px; line-height: 17px; padding: 0 3px; text-align: center; font-weight: 700; }
 /* A playlist's row in the playlist window: the name takes the room, the ⋮ keeps the size of a button (it was stretched to the
    full width by the rule for menu rows, which pushed the name to a sliver and made the window scroll sideways). */
 .choices.column .plRow .plOpen { width: auto; flex: 1 1 0; min-width: 0; }

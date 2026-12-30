@@ -132,7 +132,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <button id="v2NpMore" class="icon" aria-label="More: shuffle, repeat, add to a playlist, volume" aria-expanded="false" title="More"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="controls">
-    <button id="shuffle" class="icon" aria-label="Shuffle" aria-pressed="false" title="Shuffle"></button>
+    <button id="shuffle" class="icon" aria-label="Shuffle" aria-pressed="false" title="Shuffle (hold: choose how)"></button>
     <button id="prev" class="icon" aria-label="Previous" title="Previous"></button>
     <button id="back5" class="icon step" aria-label="Back 5 seconds" title="Back 5 s (←; Shift+← 30 s)"></button>
     <button id="play" class="icon main" aria-label="Play" title="Play or pause"></button>
@@ -201,6 +201,20 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <input id="spRange" type="range" aria-label="Speed"><button id="spUp" class="icon round" aria-label="Faster">+</button></div>
   <div id="spChips" class="spChips"></div>
   <p class="dim" id="spNote"></p>
+</dialog>
+
+<dialog id="shuffleDialog">
+  <h2>Shuffle</h2>
+  <div id="shList" class="choices column twoLine" role="radiogroup" aria-label="How shuffle chooses the next song"></div>
+  <p class="dim small">No song plays twice until all have played, and songs you often skip come up less. Tap the shuffle button for on or off; hold it for this list.</p>
+</dialog>
+
+<dialog id="repeatDialog">
+  <h2>Repeat</h2>
+  <div id="rpList" class="choices column twoLine" role="radiogroup" aria-label="Repeat"></div>
+  <h3>Only for the song playing now</h3>
+  <div id="rpOnce" class="choices column twoLine"></div>
+  <p class="dim small">Tap the repeat button to step through off, all and this song; hold it for this list.</p>
 </dialog>
 
 <dialog id="lookDialog">
