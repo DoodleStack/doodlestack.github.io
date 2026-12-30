@@ -1,5 +1,5 @@
 {
- "version": "2.35.0",
+ "version": "2.36.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
@@ -27,6 +27,7 @@
   "qr.js",
   "select.js",
   "shuffle.js",
+  "songs.js",
   "sw.js",
   "tags.js",
   "tape.css",
@@ -40,6 +41,23 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.36.0",
+   "date": "2026-12-30",
+   "lead": "Move, rename and sort the files of your songs as you like: hearts, hidden songs, playlists, plays, labels and languages stay with the song. This works on the PC, so the PC needs this version (git pull, then restart it) and must be running. Every control that was on the screen is still there.",
+   "notes": [
+    "The PC now knows every file by its sound, not by its place or name. When a file was moved or renamed and exactly the same sound lies somewhere else, playlists and hearts are changed to the new place by themselves, within a few minutes. Tags and covers do not count as sound.",
+    "Only identical sound is linked without asking. Another recording with the same name is offered, never linked by itself.",
+    "A song whose file is gone is not forgotten. When a file with its sound comes back, under any name, the song takes its places again.",
+    "Fixed: correcting artist or title with Edit on the PC took the song out of its playlists and lost each person's own heart and the song's labels.",
+    "Fixed: naming a file with \"Name songs\" took the song out of its playlists and lost the heart for everyone, plays, language and labels.",
+    "Fixed: a better copy that arrived in another folder or as another file type, and an extra copy put aside with \"Duplicates\", left playlists and hearts pointing at nothing.",
+    "Library tools on the PC have a new tab Moved songs. It lists songs that lost their place before this version, with the file that is probably the same one; one tap puts a song back. It also lists what was found again by itself.",
+    "Before the PC changes a playlist this way, it keeps the playlists as they were under Settings, Restore playlists.",
+    "The first time, the PC reads every file once to learn its sound. Wait with moving files until \"Moved songs\" says that nothing is left to listen to.",
+    "Limits: after a rename, the place where you stopped in a long item and saved lyrics stay under the old name on each device. Two files that swapped names are put right in the playlists, but an older playlist version restored later still means the names as they were."
+   ]
+  },
   {
    "version": "2.35.0",
    "date": "2026-12-30",

@@ -517,6 +517,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <button id="tTabCheck" role="tab">Check songs</button>
     <button id="tTabName" role="tab">Name songs</button>
     <button id="tTabMarked" role="tab">Marked for deletion</button>
+    <button id="tTabMoved" role="tab">Moved songs</button>
     <button id="tTabUsage" role="tab">Usage</button>
     <button id="tTabCovers" role="tab">Covers</button>
     <button id="tTabExport" role="tab">Export</button>
@@ -547,6 +548,15 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
   <div id="tMarkedBox" class="hide">
     <p class="dim">Songs people asked to delete. <b>Delete</b> moves the file to <code>_player/trash</code> in the music folder; it is removed for good after <span id="tTrashDays"></span> days. <b>Keep</b> takes the mark off.</p>
     <h3>Trash</h3><div id="tTrash" class="flist"></div>
+  </div>
+  <div id="tMovedBox" class="hide">
+    <p class="dim">TAPE knows every file by its sound. Move, rename or sort files as you like: within a few minutes playlists and hearts follow by themselves, while this PC runs.
+      Songs whose place was lost before TAPE could do that, or whose file has another sound now, are listed here. Nothing is linked until you say so.</p>
+    <p id="sgState" class="status" role="status"></p>
+    <h3>Lost their place</h3>
+    <div class="bar"><button id="sgAll" class="hide"></button></div>
+    <div id="sgLost" class="flist"></div>
+    <details><summary>Found again</summary><div id="sgLog" class="flist"></div></details>
   </div>
   <div id="tNameBox" class="hide">
     <p class="dim">Listens to songs that have no proper name (no artist, "Track 03", a recorder's file name) and proposes the right artist, title, album, year and cover.

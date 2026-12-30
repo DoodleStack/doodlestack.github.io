@@ -10,6 +10,7 @@ import { groupKeys } from "./library.js";
 import { GROUPS, groupsOf, SORTS, view, nextId, previousId, clock, size, songKey, languageCounts, applyDesktopData, playlists, listsFromFiles, listsToFiles } from "./library.js";
 import { fileSafety } from "./liststore.js";
 import { createLists } from "./lists.js";
+import { createSongs } from "./songs.js";
 import { classify, buildProfile, colorFor } from "./language.js";
 import * as YT from "./youtube.js";
 import { peaksFrom, fakePeaks, packPeaks, unpackPeaks, waveLayout, scrubTime, WAVE_BARS, BAR } from "./wave.js";
@@ -3736,8 +3737,8 @@ $("lyricsPanel").addEventListener("keydown", (e) => { if (e.key === "Escape") se
 player.addEventListener("timeupdate", () => followLyrics(false));
 
 // ---------- library tools on the PC: import, duplicates, low quality ----------
-const TOOL_TABS = { usage: "tTabUsage", marked: "tTabMarked", name: "tTabName", activity: "tTabActivity", import: "tTabImport", watch: "tTabWatch", follow: "tTabFollow", dup: "tTabDup", low: "tTabLow", check: "tTabCheck", covers: "tTabCovers", export: "tTabExport" };
-const TOOL_BOXES = { usage: "tUsageBox", marked: "tMarkedBox", name: "tNameBox", activity: "tActivityBox", import: "tImportBox", watch: "tWatchBox", follow: "tFollowBox", low: "tLowBox", check: "tCheckBox", covers: "tCoversBox", export: "tExportBox" };
+const TOOL_TABS = { usage: "tTabUsage", marked: "tTabMarked", moved: "tTabMoved", name: "tTabName", activity: "tTabActivity", import: "tTabImport", watch: "tTabWatch", follow: "tTabFollow", dup: "tTabDup", low: "tTabLow", check: "tTabCheck", covers: "tTabCovers", export: "tTabExport" };
+const TOOL_BOXES = { usage: "tUsageBox", marked: "tMarkedBox", moved: "tMovedBox", name: "tNameBox", activity: "tActivityBox", import: "tImportBox", watch: "tWatchBox", follow: "tFollowBox", low: "tLowBox", check: "tCheckBox", covers: "tCoversBox", export: "tExportBox" };
 const CHECK_LABELS = { cover: "Cover", album: "Album", year: "Year", genre: "Genre", language: "Language", popularity: "Views", loudness: "Loudness", lyrics: "Lyrics" };
 const ACTION_LABEL = { upgrade: "Get a better copy", copy: "Copy in", skip: "Skip" };
 const tools = { tab: "import", places: null, job: null, timer: 0, scan: null, scanId: "", choice: new Map(), names: new Map(),
@@ -3748,6 +3749,7 @@ async function postJson(url, body) {
   if (!r.ok) throw new Error(j.error || "error " + r.status);
   return j;
 }
+const songsUi = createSongs({ $, button, rowOf, postJson, toast, reload: async () => { await reload(); await loadLists(); refresh(false); } });
 function toolsTab(tab) {
   tools.tab = tab;
   selectTab(Object.values(TOOL_TABS), TOOL_TABS[tab]);
@@ -3755,6 +3757,7 @@ function toolsTab(tab) {
   if (tab === "activity") loadActivity();
   if (tab === "name") loadRec();
   if (tab === "marked") loadMarked();
+  if (tab === "moved") songsUi.load();
   if (tab === "usage") loadUsage();
   if (tab === "dup") loadDups();
   if (tab === "follow") loadFollows();
