@@ -1,10 +1,11 @@
 {
- "version": "2.37.0",
+ "version": "2.38.0",
  "date": "2026-12-30",
  "files": [
   "app.css",
   "app.js",
   "db.js",
+  "details.js",
   "devcheck.js",
   "devprobes.js",
   "drive.js",
@@ -42,6 +43,21 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.38.0",
+   "date": "2026-12-30",
+   "lead": "TAPE can now find out what each song is by its sound, and keeps album, year, genre and cover with the song. Your music files are not changed. This works on the PC. Every control that was on the screen is still there.",
+   "notes": [
+    "Library tools on the PC have a new tab Song details. \"Find details\" goes through every song once. It can be stopped and goes on where it was. Switch Song recognition on first (Settings, Set up).",
+    "A name counts as sure only when both services agree, or when a service gives the name the file already has. Everything else waits in a list for your yes or no. A name you refuse is not proposed again.",
+    "What a file already says about album, year, genre or cover is never replaced.",
+    "The details belong to the song: they stay when you move, rename or replace the file. When another recording takes the place of a file, it is listened to anew; if it seems to be another song, TAPE asks.",
+    "\"Go on by itself, also for new songs\" does this every hour while the PC runs. It is off until you tick it.",
+    "A fingerprint of the sound goes to the service you switched on, as before; the found name goes to the music catalogue (Apple), unless looking things up online is switched off. No recording and no file name is sent.",
+    "For families: when a service says a song is explicit, its cover waits for a grown-up's look, as in 2.37.0. A child never sees a cover found this way until it is in the file itself.",
+    "Limits: album, year and genre reach phones and cars; a found cover shows on the PC only. Recordings of 12 minutes and longer are left out."
+   ]
+  },
   {
    "version": "2.37.0",
    "date": "2026-12-30",

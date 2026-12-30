@@ -527,6 +527,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <button id="tTabName" role="tab">Name songs</button>
     <button id="tTabMarked" role="tab">Marked for deletion</button>
     <button id="tTabMoved" role="tab">Moved songs</button>
+    <button id="tTabDetails" role="tab">Song details</button>
     <button id="tTabUsage" role="tab">Usage</button>
     <button id="tTabCovers" role="tab">Covers</button>
     <button id="tTabKids" role="tab">Covers and children</button>
@@ -567,6 +568,16 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <div class="bar"><button id="sgAll" class="hide"></button></div>
     <div id="sgLost" class="flist"></div>
     <details><summary>Found again</summary><div id="sgLog" class="flist"></div></details>
+  </div>
+  <div id="tDetailsBox" class="hide">
+    <p class="dim">Listens to each song once and looks up who it is, with album, year, genre and cover. What is found is kept with the song in TAPE's own data; your music files are not changed.
+      What a file already says is never replaced. Only a fingerprint (numbers computed from the sound) is sent, and the found name to the music catalogue. For many songs this takes hours; it can stop and go on any time.</p>
+    <p id="sdtState" class="status" role="status"></p>
+    <div class="bar wrap"><button id="sdtGo" class="primary" disabled>Find details</button>
+      <label class="check"><input type="checkbox" id="sdtAuto"> Go on by itself, also for new songs, while this PC runs</label></div>
+    <h3>Is this right?</h3>
+    <div id="sdtAsk" class="flist"></div>
+    <details><summary>Found</summary><div id="sdtFound" class="flist"></div></details>
   </div>
   <div id="tNameBox" class="hide">
     <p class="dim">Listens to songs that have no proper name (no artist, "Track 03", a recorder's file name) and proposes the right artist, title, album, year and cover.
