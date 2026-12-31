@@ -1,0 +1,24 @@
+{
+"_": {
+"name": "English",
+"dir": "ltr",
+"script": "latin"
+},
+"Emptying the hopper into bin {a}.": "Emptying the hopper into drawer {a}.",
+"The hopper is empty. About {a} beads went into bin {b}. They are not in the counts.": "The hopper is empty. About {a} beads went into drawer {b}. They are not in the counts.",
+"Noted: that bead was {a}, not {b}. It lies in bin {c}.": "Noted: that bead was {a}, not {b}. It lies in drawer {c}.",
+"Ready for finer shades. Empty the bins, put only the beads of bin {a} into the hopper and press Start.": "Ready for finer shades. Empty the drawers, put only the beads of drawer {a} into the hopper and press Start.",
+"Bins changed for {a} color{b}.": "Drawers changed for {a} color{b}.",
+"That bin does not exist.": "That drawer does not exist.",
+"Chute measured. Check it with the bin buttons.": "Chute measured. Check it with the drawer buttons.",
+"Bins assigned. Colors that look alike share a bin.": "Drawers assigned. Colors that look alike share a drawer.",
+"Choose the first or the last bin.": "Choose the first or the last drawer.",
+"The chute was moved too little or too far for this to be the end bin. Start this step again.": "The chute was moved too little or too far for this to be the end drawer. Start this step again.",
+"The chute sits too far off on the servo to reach all bins. The servo now stands in its middle position. Take off the chute, put it back pointing straight to the front, and start this step again.": "The chute sits too far off on the servo to reach all drawers. The servo now stands in its middle position. Take off the chute, put it back pointing straight to the front, and start this step again.",
+"That bin does not hold several colors.": "That drawer does not hold several colors.",
+"New color: {a}, bin {b}.": "New color: {a}, drawer {b}.",
+"New color: {a}, no free bin left.": "New color: {a}, no free drawer left.",
+"the change of the bins": "the change of the drawers",
+"the new bins": "the new drawers",
+"the name of the bin": "the name of the drawer"
+}
