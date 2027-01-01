@@ -1,6 +1,6 @@
 {
- "version": "2.41.1",
- "date": "2027-01-01",
+ "version": "2.42.0",
+ "date": "2027-01-02",
  "files": [
   "app.css",
   "app.js",
@@ -31,6 +31,7 @@
   "qr.js",
   "select.js",
   "shuffle.js",
+  "sizes.js",
   "songs.js",
   "sw.js",
   "tags.js",
@@ -46,6 +47,20 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.42.0",
+   "date": "2027-01-02",
+   "lead": "Your own sizes, with sliders. Every control that was on the screen is still there.",
+   "notes": [
+    "New: Adjust sizes (the ◐ Look button, or Settings, Size). Eight sliders: everything together, text, icons and buttons, covers, spacing, the player bar, the big player, and the lyrics. TAPE changes while you slide and stays in sight behind the window. The − and + buttons go in small steps.",
+    "All back to 100 % undoes the sliders, and can itself be taken back. Each device keeps its own sizes.",
+    "A size that would not fit the screen stops where it still fits, and the slider says so. When a song's name has too little room, its language label gives way first, then the heart, which stays in the ⋮ menu.",
+    "Fixed: on a car screen Auto, Compact and Large looked almost the same, because most sizes there were fixed. Now they really differ.",
+    "Auto now fits the sizes to the screen's own width and height, without a jump between a phone and a tablet, and makes everything larger on touch screens larger than 1280 × 720. Your car or tablet can therefore look larger than before.",
+    "Large on a computer is less extreme than before.",
+    "Not tried on a real car, phone or tablet, only at their screen sizes in a browser."
+   ]
+  },
   {
    "version": "2.41.1",
    "date": "2027-01-01",

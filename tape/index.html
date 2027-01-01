@@ -16,6 +16,7 @@
 <script>try { var t = localStorage.getItem("theme"), z = localStorage.getItem("size"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   if (z === "compact" || z === "large") document.documentElement.dataset.size = z; } catch (e) {}
 document.documentElement.dataset.ui = "v2";
+try { var n = JSON.parse(localStorage.getItem("sizeNow")); if (n && n.w === innerWidth && n.h === innerHeight) for (var k in n.css) document.documentElement.style.setProperty(k, n.css[k]); } catch (e) {}
 try { if (localStorage.getItem("controls") !== "calm") document.documentElement.dataset.controls = "full"; } catch (e) { document.documentElement.dataset.controls = "full"; }
 try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right"); } catch (e) {}</script>
 </head>
@@ -221,10 +222,19 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
 <dialog id="lookDialog">
   <h2>Look</h2>
   <h3>Colours</h3><div class="chips" data-look="theme"><button data-v="auto">Auto</button><button data-v="dark">Night</button><button data-v="light">Day</button></div>
-  <h3>Size</h3><div class="chips" data-look="size"><button data-v="auto">Auto</button><button data-v="compact">Compact</button><button data-v="large">Large (car)</button></div>
+  <h3>Size</h3><div class="chips" data-look="size"><button data-v="auto">Auto</button><button data-v="compact">Compact</button><button data-v="large">Large</button></div>
+  <div class="chips"><button id="lookSizes" type="button">Adjust sizes…</button></div>
   <h3>Movement</h3><div class="chips" data-look="motion"><button data-v="full">Full</button><button data-v="auto">As the device says</button><button data-v="off">Off</button></div>
   <h3>Big player</h3><div class="chips" data-look="side"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="off">Bottom bar</button></div>
-  <p class="dim">Auto picks by the device: compact with a mouse, touch-sized on phones, car-sized on big touch screens; night or day as the device says.</p>
+  <p class="dim">Auto fits the sizes to this screen, and grows them on larger touch screens. Compact and Large are smaller and larger than that. Adjust sizes has a slider for text, icons, covers and more, for this device only.</p>
+</dialog>
+
+<dialog id="sizeDialog">
+  <h2>Sizes</h2>
+  <div class="bar wrap"><div id="szView" class="chips" role="group" aria-label="Start from"><button type="button" data-v="auto">Auto</button><button type="button" data-v="compact">Compact</button><button type="button" data-v="large">Large</button></div>
+    <button id="szReset" type="button">All back to 100 %</button></div>
+  <div id="szRows"></div>
+  <p class="dim" id="szSays"></p>
 </dialog>
 
 <dialog id="pickDialog">
@@ -346,7 +356,8 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
     <div class="group"><b>Size</b>
       <label><input type="radio" name="size" value="auto"> Auto</label>
       <label><input type="radio" name="size" value="compact"> Compact</label>
-      <label><input type="radio" name="size" value="large"> Large (car)</label></div>
+      <label><input type="radio" name="size" value="large"> Large</label>
+      <button id="setSizes" type="button">Adjust sizes…</button></div>
   </fieldset>
   <fieldset class="look"><legend>This device</legend>
     <div id="whoLine" class="line hide">Who is listening <b id="whoName"></b> <button id="whoChange">Change</button></div>

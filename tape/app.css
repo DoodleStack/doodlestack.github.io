@@ -4,7 +4,8 @@
      accent = what to press and what is playing, ok = done, warn = needs a look,
      bad = failed or destructive, fav = favourites, mode = which version is open.
    Sizes: compact on computers, touch-sized on phones and tablets, Large for
-   car screens (Settings → Look → Size). Everything below uses the size tokens.
+   car screens (Settings → Look → Size). Everything below uses the size tokens; sizes.js sets them for the screen, the view
+   and the owner's sliders, and the values here only show until it has run.
    Text colours meet WCAG AA (4.5:1) on --bg and --card in both palettes.
    ========================================================================== */
 :root { color-scheme: dark;
@@ -16,7 +17,7 @@
   --mode: var(--dim); --mode-pc: #60a5fa; --mode-drive: #c084fc;
   /* sizes: computers */
   --fs: 15px; --fs-s: 13px; --fs-l: 17px; --ctl: 36px; --ctl-s: 30px; --icon: 20px; --row: 60px; --cover: 44px;
-  --gap: 8px; --r: 10px; --pad: 14px; --play: 50px; --tile: 132px; --tile-text: 46px; }
+  --gap: 8px; --r: 10px; --pad: 14px; --play: 50px; --tile: 132px; --tile-text: 46px; --dot: 32px; }
 :root[data-theme="light"] { color-scheme: light;
   --bg:#f4f6f9; --card:#ffffff; --raise:#eef2f6; --field:#ffffff; --line:#d5dde6; --txt:#111820; --dim:#4f5b6b;
   --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:rgba(15, 118, 110, .09);
@@ -58,7 +59,7 @@ p { margin: 6px 0; }
 .dim { color: var(--dim); font-size: var(--fs-s); }
 .hide { display: none !important; }
 a { color: var(--accent); }
-.skip { position: absolute; left: 50%; transform: translateX(-50%); top: -80px; z-index: 50; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: var(--r); font-weight: 700; }
+.skip { position: absolute; left: 50%; transform: translateX(-50%); top: -200px; z-index: 50; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: var(--r); font-weight: 700; }
 .skip:focus { top: max(8px, env(safe-area-inset-top)); }
 
 /* -------------------------------------------------------------- controls */
@@ -164,7 +165,7 @@ main { flex: 1; overflow-y: auto; position: relative; overscroll-behavior: conta
 .skel i + i { height: 12px; width: 40%; } .skel i + i + i { width: 22%; }
 @media (prefers-reduced-motion: no-preference) { .skel i { animation: pulse 1.2s ease-in-out infinite alternate; } }
 @keyframes pulse { from { opacity: .5; } to { opacity: 1; } }
-#jumpNow { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); z-index: 15; min-height: var(--ctl);
+#jumpNow { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(var(--v2-mini, 64px) + 90px + env(safe-area-inset-bottom)); z-index: 15; min-height: var(--ctl);
            padding: 0 14px; border-radius: 999px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 16px var(--shadow);
            font-size: var(--fs-s); }
 
@@ -317,7 +318,7 @@ table.keys kbd { font: 600 12px ui-monospace, Consolas, monospace; padding: 2px 
 #tProgress { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 #tProgress progress { flex: 1; }
 
-#toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--toast); color: var(--toast-ink);
+#toast { position: fixed; left: 50%; bottom: calc(var(--v2-mini, 64px) + 100px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--toast); color: var(--toast-ink);
          padding: 9px 14px; border-radius: var(--r); max-width: 90vw; opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center; font-size: var(--fs-s); z-index: 40; }
 #toast.show { opacity: 1; }
 body.dropping::after { content: "Drop songs to add them"; position: fixed; inset: 12px; border: 3px dashed var(--accent); border-radius: 16px; display: flex;
@@ -732,11 +733,11 @@ dialog { border-radius: var(--r-sheet); }
 
 /* =========================================== tiles: the picture, the name, and one quiet menu button */
 .row.tile [data-act="add"] { display: none !important; }
-.row.tile .fav { left: auto; right: 10px; top: auto; bottom: calc(var(--tile-text) + 14px); width: 32px; min-width: 32px; height: 32px; min-height: 32px; background: rgba(0, 0, 0, .42); color: #fff; }
+.row.tile .fav { left: auto; right: 10px; top: auto; bottom: calc(var(--tile-text) + 14px); width: var(--dot); min-width: var(--dot); height: var(--dot); min-height: var(--dot); background: rgba(0, 0, 0, .42); color: #fff; }
 .row.tile .fav[aria-pressed="true"] { color: var(--fav); }
-.row.tile .fav svg { width: 18px; height: 18px; }
-.row.tile [data-act="more"] { top: 10px; right: 10px; width: 32px; min-width: 32px; height: 32px; min-height: 32px; background: rgba(0, 0, 0, .42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.row.tile [data-act="more"] svg { width: 18px; height: 18px; }
+.row.tile .fav svg { width: calc(var(--dot) * .5625); height: calc(var(--dot) * .5625); }
+.row.tile [data-act="more"] { top: 10px; right: 10px; width: var(--dot); min-width: var(--dot); height: var(--dot); min-height: var(--dot); background: rgba(0, 0, 0, .42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.row.tile [data-act="more"] svg { width: calc(var(--dot) * .5625); height: calc(var(--dot) * .5625); }
 .row.tile .artist { text-decoration: none; border: 0; }
 .chip.long { color: var(--dim); }
 

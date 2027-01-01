@@ -20,6 +20,7 @@ A music player that runs in any modern browser (phone, computer, car screen). So
 | `wave.js` | The big player's seek bar: loudness bars from audio samples, a drawn pattern until they are known, packing for storage, bar positions and the time a drag leads to. |
 | `library.js` | Search (accents ignored), sorting, next/previous with shuffle and repeat, formatting. |
 | `shuffle.js` | The kinds of shuffle (`MODES`): which song may come next under each. Mix, Spread artists, Favourites more often, Least played, Not heard lately, Newest first, Most played, Stay in the mood, Whole albums, Artist sets. No browser calls. |
+| `sizes.js` | How big everything is: every size token from the screen, the view (Auto, Compact, Large) and the sliders, with floors and limits. No browser calls. |
 | `update.js`, `version.js`, `releases.json` | About TAPE. `version.js` (the version of the code beside it) and `releases.json` (newest version, served files, release history) are written by `python tools/release_notes.py` from `pyproject.toml` and `CHANGELOG.md`; never edit them by hand. `update.js` compares versions, picks the notes a device has not seen, and reads the note a page leaves for itself before a reload. |
 | `listsync.js` | Saving playlists that several devices change: a change as steps, read again, apply, write, read once more. Rules for versions and deleted playlists. |
 | `devcheck.js` | "Check this device": the nine tests and their order, how a test ends (Works, Does not work, Not possible here, one next step), the record that is kept, when the check is offered (`CHECK_AFTER`). No browser calls. |
@@ -103,7 +104,7 @@ Save the sign-in ID in `config.json` next to the page once (Settings → Google 
 
 ## Size, memory, popularity
 
-Settings → *Look* has Size (*Auto*, *Compact*, *Large* for car screens) and *Even out loudness*. The page keeps itself up to date with new songs, remembers its view and queue on each device, and can sort by views and upload date online (looked up by the PC).
+Settings → *Look* has Size (*Auto*, *Compact*, *Large*, and *Adjust sizes…* with the sliders; `sizes.js`) and *Even out loudness*. The page keeps itself up to date with new songs, remembers its view and queue on each device, and can sort by views and upload date online (looked up by the PC).
 
 ## Limits
 

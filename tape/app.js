@@ -34,6 +34,7 @@ import { groupKey, fold, listenEvent, shuffleWeight, listeningSummary, SKIP_BEFO
 import { MODES as SHUFFLE_MODES, modeOf, modeName, pickShuffled } from "./shuffle.js";
 import { LANGUAGE_CHARTS } from "./find.js";
 import { REGIONS, placeName, mergeCharts, topPlayed, topPlayedUrl, SEARCH_KINDS, COUNTRIES, catalogueUrl, topUrl, catalogueSongs, topSongs, stateLabel, isActive, getJson } from "./find.js";
+import { SLIDERS, STEP, VIEWS, cleanTune, sizesFor, tightness } from "./sizes.js";
 import { lrclibUrls, fromLrclib, lyricIndex } from "./lyrics.js";
 import { parseCommand, songsNamed, songsSince, spanWords } from "./voice.js";
 import { NOW_DIR, NOTE_EVERY_MS, LOOK_EVERY_MS, STALE_MS, nowNote, noteToOffer, offerText, startAt } from "./handoff.js";
@@ -41,10 +42,10 @@ import { Drive, PLAYER_DIR, quote, pageAddress, movedLink, authUrl, parseAnswer,
 
 const AUDIO_EXT = /\.(mp3|m4a|aac|flac|ogg|oga|opus|wav)$/i;
 let ROW = 64;                   // px, read from --row in app.css (it depends on the device and the Size setting)
-let TILE = 128, TILE_TEXT = 46;   // px, from --tile and --tile-text: the width tiles aim for, and the room under a cover for its two lines
+let TILE = 128, TILE_BASE = 128, TILE_TEXT = 46;   // px, from --tile, --tile-base and --tile-text: the width tiles aim for, the same without the sliders, and the room under a cover for its two lines
 function readRow() {
   const css = getComputedStyle(document.documentElement), num = (k, d) => parseFloat(css.getPropertyValue(k)) || d;
-  ROW = num("--row", ROW); TILE = num("--tile", TILE); TILE_TEXT = num("--tile-text", TILE_TEXT);
+  ROW = num("--row", ROW); TILE = num("--tile", TILE); TILE_BASE = num("--tile-base", TILE); TILE_TEXT = num("--tile-text", TILE_TEXT);
 }
 readRow();
 const OVERSCAN = 6;             // rows drawn above and below the visible part
@@ -619,10 +620,11 @@ function showBanner(pl) {
 }
 /** True while the library is shown as folders (artists, albums, ...) rather than songs. */
 function showingFolders() { return !!state.groupBy && state.group === null && !state.artist && !state.playlistId; }
-/** How items are laid out: one column of rows, or tiles in as many columns as fit. */
+/** How items are laid out: one column of rows, or tiles in as many columns as fit. The sliders make the tiles that stand there then larger or smaller:
+    the nearest whole number of columns, so more covers never means smaller ones. */
 function grid() {
   if (state.layout !== "grid") return { cols: 1, w: 0, h: ROW };
-  const W = rowsBox.clientWidth || scroller.clientWidth || 320, cols = Math.max(2, Math.floor(W / TILE)), w = Math.floor(W / cols);
+  const W = rowsBox.clientWidth || scroller.clientWidth || 320, fit = Math.max(2, Math.floor(W / TILE_BASE)), cols = Math.max(1, Math.round(fit * TILE_BASE / TILE)), w = Math.floor(W / cols);
   return { cols, w, h: w + TILE_TEXT };
 }
 const topOf = (i, g = grid()) => Math.floor(i / g.cols) * g.h;
@@ -742,7 +744,7 @@ function rowFor(song, i) {
   return row;
 }
 scroller.addEventListener("scroll", () => { if (!drawPending) { drawPending = true; requestAnimationFrame(() => draw(false)); } }, { passive: true });
-window.addEventListener("resize", () => { readRow(); refreshHeights(); });
+window.addEventListener("resize", () => applySizes());
 function refreshHeights() { setHeight(); draw(true); }
 rowsBox.addEventListener("click", (e) => {
   const row = e.target.closest(".row"); if (!row) return;
@@ -1209,7 +1211,7 @@ try { if (localStorage.getItem("touchSeen")) document.documentElement.dataset.to
 document.addEventListener("touchstart", () => {
   if (document.documentElement.dataset.touch) return;
   document.documentElement.dataset.touch = "1"; try { localStorage.setItem("touchSeen", "1"); } catch (e) { /* this visit only */ }
-  requestAnimationFrame(() => { readRow(); refreshHeights(); draw(true); });
+  requestAnimationFrame(() => applySizes());
 }, { capture: true, passive: true });
 // ---------- a tap that lands just beside a button counts for that button (the nearest one) ----------
 const HIT_SLOP_PX = 12, HIT_ENOUGH_PX = 56;          // on a song, no further than the 56 px a finger needs: the rest of the row plays it
@@ -2929,7 +2931,7 @@ function setPanel(open, side, remember = true) {
   const apply = () => {
     document.body.classList.toggle("np", open);
     document.body.classList.toggle("np-left", open && panel.side === "left"); document.body.classList.toggle("np-right", open && panel.side === "right");
-    requestAnimationFrame(() => { readRow(); refreshHeights(); });
+    requestAnimationFrame(() => applySizes());
   };
   if (calm() || panelInstant || was === open && wasSide === panel.side) apply();
   else if (open) {                                        // rises (or slides in from its side); a change of side slides in from the new one
@@ -3764,15 +3766,88 @@ function applyControls(choice) {
 for (const r of document.querySelectorAll('input[name="controls"]'))
   r.onchange = () => { try { localStorage.setItem("controls", r.value); } catch (e) { /* this visit only */ } applyControls(r.value); refreshHeights(); };
 applyControls(stored("controls"));
+// ---------- sizes: the view (Auto, Compact, Large) and the owner's sliders, kept on this device (sizes.js works them out) ----------
+const sizing = { view: "auto", tune: {}, held: [], before: null, h: 0, w: 0 };
+const TYPING = "input[type=text], input[type=search], input[type=url], input[type=password], input:not([type]), textarea";
+function screenSize() {
+  const w = innerWidth; let h = innerHeight;
+  // An on-screen keyboard makes the page lower for a moment: that is not another screen, so nothing shrinks while typing.
+  if (sizing.w === w && h < sizing.h && document.activeElement?.matches(TYPING)) h = sizing.h;
+  sizing.w = w; sizing.h = h;
+  return { w, h, touch: touchy() };
+}
+/** Put the sizes on the page. The song at the top of the list stays there. */
+function applySizes() {
+  const root = document.documentElement, on = screenSize(), got = sizesFor({ ...on, view: sizing.view, tune: sizing.tune });
+  const was = grid(), at = was.h ? Math.floor(scroller.scrollTop / was.h) * was.cols : 0, within = was.h ? (scroller.scrollTop % was.h) / was.h : 0;
+  sizing.held = got.held; sizing.kind = got.kind;
+  for (const [k, v] of Object.entries(got.css)) root.style.setProperty(k, v);
+  // the page reads this before it first draws (index.html), so it does not jump to its sizes after starting
+  try { localStorage.setItem("sizeNow", JSON.stringify({ w: on.w, h: on.h, css: got.css })); } catch (e) { /* it jumps once */ }
+  const tight = tightness(got.css, scroller.clientWidth || on.w);
+  if (tight) root.dataset.tight = tight; else delete root.dataset.tight;
+  readRow();
+  const now = grid();
+  setHeight();
+  if (was.h && (was.h !== now.h || was.cols !== now.cols) && scroller.scrollTop) scroller.scrollTop = (Math.floor(at / now.cols) + within) * now.h;
+  draw(true);
+  if ($("sizeDialog").open) renderSizes();
+}
 function applySize(choice) {
-  if (choice === "compact" || choice === "large") document.documentElement.dataset.size = choice; else delete document.documentElement.dataset.size;
-  for (const r of document.querySelectorAll('input[name="size"]')) r.checked = r.value === (choice || "auto");
-  readRow(); refreshHeights();
+  sizing.view = VIEWS.includes(choice) ? choice : "auto";
+  if (sizing.view === "auto") delete document.documentElement.dataset.size; else document.documentElement.dataset.size = sizing.view;
+  for (const r of document.querySelectorAll('input[name="size"]')) r.checked = r.value === sizing.view;
+  applySizes();
 }
 for (const r of document.querySelectorAll('input[name="size"]')) {
   r.onchange = () => { try { localStorage.setItem("size", r.value); } catch (e) { /* this visit only */ } applySize(r.value); };
 }
-applySize((() => { try { return localStorage.getItem("size") || "auto"; } catch (e) { return "auto"; } })());
+function setTune(tune) {
+  sizing.tune = cleanTune(tune);
+  try { localStorage.setItem("sizeTune", JSON.stringify(sizing.tune)); } catch (e) { /* this visit only */ }
+  applySizes();
+}
+/** The window with the sliders. Made once; each slider has a − and a + for a moving car. */
+function buildSizes() {
+  $("szRows").replaceChildren(...SLIDERS.map((s) => {
+    const row = document.createElement("div"); row.className = "szRow"; row.dataset.slider = s.id;
+    const label = document.createElement("label"); label.htmlFor = "sz_" + s.id; label.textContent = s.name;
+    const out = document.createElement("output"); out.htmlFor = "sz_" + s.id;
+    const line = document.createElement("div"); line.className = "szSlide";
+    const bar = Object.assign(document.createElement("input"), { type: "range", id: "sz_" + s.id, min: s.min, max: s.max, step: STEP });
+    const set = (v) => { sizing.before = null; setTune({ ...sizing.tune, [s.id]: Math.max(s.min, Math.min(s.max, v)) }); };
+    const nudge = (by, sign, word) => { const b = document.createElement("button"); b.type = "button"; b.className = "icon"; b.textContent = sign; b.dataset.step = by;
+      b.setAttribute("aria-label", `${s.name}: ${word}`); b.onclick = () => set((sizing.tune[s.id] || 100) + by); return b; };
+    bar.oninput = () => set(Number(bar.value));
+    // while a finger holds the slider, the rest of the window steps aside
+    const peek = (on) => { $("sizeDialog").classList.toggle("peek", on); row.classList.toggle("on", on); };
+    bar.addEventListener("pointerdown", () => peek(true));
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture", "change", "blur"]) bar.addEventListener(ev, () => peek(false));
+    line.append(nudge(-STEP, "−", "smaller"), bar, nudge(STEP, "+", "larger")); row.append(label, out, line);
+    return row;
+  }));
+}
+function renderSizes() {
+  const box = $("sizeDialog"), plain = sizesFor({ ...screenSize(), view: "auto" }).css;
+  for (const [k, v] of Object.entries(plain)) box.style.setProperty(k, v);
+  for (const s of SLIDERS) {
+    const row = box.querySelector(`[data-slider="${s.id}"]`), v = sizing.tune[s.id] || 100, held = sizing.held.includes(s.id), bar = row.querySelector("input");
+    if (Number(bar.value) !== v) bar.value = v;
+    bar.setAttribute("aria-valuetext", v + " percent"); row.classList.toggle("held", held);
+    row.querySelector("output").textContent = `${v} %` + (held ? (v > 100 ? " · as large as fits here" : " · as small as works here") : "");
+  }
+  for (const b of $("szView").children) b.setAttribute("aria-pressed", String(b.dataset.v === sizing.view));
+  const tuned = Object.keys(sizing.tune).length > 0;
+  $("szReset").textContent = !tuned && sizing.before ? "Put my sizes back" : "All back to 100 %"; $("szReset").disabled = !tuned && !sizing.before;
+  $("szSays").textContent = `Auto takes this screen for a ${sizing.kind} (${sizing.w} × ${sizing.h}).`;
+}
+function openSizes() { for (const d of ["lookDialog", "setDialog"]) $(d).closeNow(); sizing.before = null; $("sizeDialog").showModal(); renderSizes(); }
+buildSizes();
+$("szReset").onclick = () => { if (Object.keys(sizing.tune).length) { sizing.before = sizing.tune; setTune({}); } else if (sizing.before) { const t = sizing.before; sizing.before = null; setTune(t); } };
+$("szView").onclick = (e) => { const v = e.target.closest("button")?.dataset.v; if (!v) return; try { localStorage.setItem("size", v); } catch (err) { /* this visit only */ } applySize(v); };
+$("lookSizes").onclick = openSizes; $("setSizes").onclick = openSizes;
+sizing.tune = cleanTune(stored("sizeTune"));
+applySize(stored("size") || "auto");
 applyTheme(savedTheme());
 
 // ---------- lyrics ----------
