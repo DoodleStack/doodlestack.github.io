@@ -297,3 +297,10 @@
 :root[data-size="large"] #volume { box-sizing: border-box; height: 56px; padding-block: 20px; margin-block: -20px; position: relative; z-index: 1; }
   :root[data-size="large"] input[type=range]:not(#seek, #volume) { height: 56px; }
 :root[data-size="large"] label:has(> input[type=checkbox], > input[type=radio]) { min-height: 56px; }
+
+/* ---- No invisible touch areas over the songs. ----
+   The small player: the 56 px band of the position bar (above) reached out over the songs just above the player. Here the bar stays inside. */
+:root:root body:not(.np) footer #seek { padding-block: 0; margin-block: 0; }
+[data-controls="full"] body:not(.np) footer { padding-top: 8px; }        /* and a finger just above the player is not drawn to it */
+/* Browsers move a touch to the nearest thing that reacts to a finger. Cover and text react themselves, so a touch on them stays there. */
+.row > :not(button, input):hover, .row .title:hover, .row .artist:hover { cursor: pointer; }

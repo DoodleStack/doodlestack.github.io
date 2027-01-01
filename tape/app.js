@@ -702,7 +702,7 @@ function rowFor(song, i) {
   const text = document.createElement("div"); text.className = "text";
   const title = document.createElement("div"); title.className = "title"; title.textContent = song.title;
   const artist = document.createElement("div"); artist.className = "artist";
-  if (song.artist) { const by = document.createElement("span"); by.className = "by"; by.dataset.act = "artist"; by.textContent = song.artist; artist.append(by); }
+  if (song.artist) { const by = document.createElement("span"); by.className = "by"; by.title = "Double-tap or hold: all songs by " + song.artist; by.textContent = song.artist; artist.append(by); }
   else artist.append("Unknown artist");
   if (song.album) artist.append(" · " + song.album);
   const extra = state.sort === "views" ? (song.views ? views(song.views) + " views" + (song.viewsChecked ? " · " + monthOf(song.viewsChecked) : "") : "views unknown")
@@ -771,9 +771,63 @@ rowsBox.addEventListener("click", (e) => {
   if (act === "fav") toggleFav(song);
   else if (act === "more") openSongMenu(song);
   else if (state.selecting) { togglePick(song.id); sel.anchor = sel.cursor = song.id; }
-  else if (act === "artist") openArtist(song.artist);
-  else tapPlay(song.id);
+  else { const at = tapPlace(e, song.id); if (at.singer && e.detail < 2) secondTapOpens(song.artist, at.clientX, at.clientY, at.timeStamp); tapPlay(song.id); }
 });
+// ---------- the singer's name on a song: a tap plays the song like the rest of it; a double tap or a hold opens all their songs ----------
+const DOUBLE_TAP_MS = 500, DOUBLE_TAP_LATE_MS = 1500, DOUBLE_TAP_PX = 40, SINGER_HOLD_MS = 1000;
+/** The singer whose line on a song this is, or "". While selecting, the line is like the rest of the row. */
+function singerOf(target) {
+  const row = !state.selecting && target.closest?.(".artist")?.closest("#rows .row");
+  return (row && state.byId.get(row.dataset.id)?.artist) || "";
+}
+/** Where a click on a song was really made, and the singer whose name is there: a browser may hand a touch on the name to the song
+ *  around it, and the list may have been drawn anew since the touch. */
+let lastTouch = null;
+document.addEventListener("touchstart", (e) => { const p = e.touches[0]; lastTouch = { singer: singerOf(e.target), id: e.target.closest?.("#rows .row")?.dataset.id, clientX: p.clientX, clientY: p.clientY, timeStamp: e.timeStamp, at: Date.now() }; }, { capture: true, passive: true });
+const tapPlace = (e, id) => (lastTouch && Date.now() - lastTouch.at < 1000 && lastTouch.id === id ? lastTouch
+  : { singer: singerOf(e.target), clientX: e.clientX, clientY: e.clientY, timeStamp: e.timeStamp });
+const TAP_EVENTS = ["pointerdown", "mousedown", "touchstart", "pointerup", "mouseup", "touchend", "touchcancel", "click"];
+let forgetTap = () => {};
+/** Call run when the finger leaves, also when the list was drawn anew under it: its end then reaches only the row that is gone. */
+function whenLifted(target, run) {
+  for (const t of ["touchend", "touchcancel"]) target.addEventListener(t, (e) => { if (!target.isConnected) run(e); }, { once: true });
+}
+/** The first tap has started the song, and the list may have moved since (the big player opens beside it): a second tap at the same
+ *  place of the screen opens the singer, whatever lies there now, and reaches nothing else. The time between them is the fingers'
+ *  (their time stamps): a slow screen that is busy starting the song may hand the second one over late. */
+function secondTapOpens(name, x, y, since) {
+  forgetTap();
+  let second = false, over = false;
+  const near = (p) => Math.hypot(p.clientX - x, p.clientY - y) <= DOUBLE_TAP_PX;
+  const on = (e) => {
+    if (over) return;
+    const p = e.changedTouches?.[0] || e;
+    if (!second && !(/down|start/.test(e.type) && near(p) && e.timeStamp - since <= DOUBLE_TAP_MS && (e.touches?.length || 1) === 1)) return;      // the end of the first tap may still be on its way
+    second = true; e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
+    if (e.type === "touchstart") whenLifted(e.target, on);
+    if (e.type === "touchcancel") forgetTap();
+    else if (e.type === "touchend" || e.type === "click") { forgetTap(); acted(); if (near(p)) openArtist(name); }
+  };
+  const timer = setTimeout(() => { if (!second) forgetTap(); else setTimeout(() => { if (!over) forgetTap(); }, SINGER_HOLD_MS); }, DOUBLE_TAP_LATE_MS);
+  for (const t of TAP_EVENTS) addEventListener(t, on, { capture: true, passive: false });
+  forgetTap = () => { over = true; clearTimeout(timer); for (const t of TAP_EVENTS) removeEventListener(t, on, { capture: true }); forgetTap = () => {}; };
+}
+/** The finger (or mouse) that held the name is still down when the window opens: lifting it must not press anything there. */
+function singerHeld(name) {
+  const quiet = (e) => { if (e.type !== "touchend") e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.type !== "click") setTimeout(off, 50); };
+  const off = () => { for (const t of ["touchend", "mouseup", "click"]) removeEventListener(t, quiet, { capture: true }); };
+  for (const t of ["touchend", "mouseup", "click"]) addEventListener(t, quiet, { capture: true, passive: false });
+  navigator.vibrate?.(15); openArtist(name);
+}
+{ // a mouse holds too; fingers are followed with the swipes below
+  let timer = 0, from = null;
+  rowsBox.addEventListener("pointerdown", (e) => {
+    clearTimeout(timer); const name = e.pointerType === "mouse" && e.button === 0 && singerOf(e.target); if (!name) return;
+    from = e; timer = setTimeout(() => singerHeld(name), SINGER_HOLD_MS);
+  });
+  addEventListener("pointermove", (e) => { if (from && Math.hypot(e.clientX - from.clientX, e.clientY - from.clientY) > 12) clearTimeout(timer); });
+  for (const t of ["pointerup", "pointercancel", "blur"]) addEventListener(t, () => { clearTimeout(timer); from = null; }, true);
+}
 // ---------- usage notes for the PC (telemetry) ----------
 let tel = Tel.fresh(), deviceId = "", telFileId = "";
 document.addEventListener("click", (e) => { const b = e.target.closest?.("button[id], [role=tab][data-by]"); if (b) Tel.count(tel, b.id ? "btn:" + b.id : "tab:" + (b.dataset.by || "songs")); }, true);
@@ -1158,14 +1212,16 @@ document.addEventListener("touchstart", () => {
   requestAnimationFrame(() => { readRow(); refreshHeights(); draw(true); });
 }, { capture: true, passive: true });
 // ---------- a tap that lands just beside a button counts for that button (the nearest one) ----------
-const HIT_SLOP_PX = 12;
+const HIT_SLOP_PX = 12, HIT_ENOUGH_PX = 56;          // on a song, no further than the 56 px a finger needs: the rest of the row plays it
 document.addEventListener("click", (e) => {
   if (!e.isTrusted || e.target.closest("button, a, input, select, textarea, label, summary, canvas")) return;
   const zone = e.target.closest("footer, header, .bar, #selBar, #rows .row:not(.tile), dialog"); if (!zone) return;
+  const onSong = !!zone.closest("#rows");
   let best = null, bestD = HIT_SLOP_PX + 1;
   for (const b of zone.querySelectorAll("button:not([disabled])")) {
     const r = b.getBoundingClientRect(); if (!r.width || b.closest(".hide")) continue;
     const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), d = Math.hypot(dx, dy);
+    if (onSong && d > (HIT_ENOUGH_PX - Math.min(r.width, r.height)) / 2) continue;
     if (d < bestD) { best = b; bestD = d; }
   }
   if (best) { e.stopPropagation(); e.preventDefault(); best.click(); }
@@ -2989,9 +3045,11 @@ document.addEventListener("touchstart", (e) => {
             inside: !$("banner").classList.contains("hide"), listTop: scroller.scrollTop <= 0 && Date.now() - lastScroll > PULL_REST_MS,
             box: $("player").querySelector(".now"), track: new Tracker(), drag: null };
   swipe.track.add(e.touches[0].clientX, e.touches[0].clientY, e.timeStamp);
-  clearTimeout(swipe.press);
+  clearTimeout(swipe.press); whenLifted(t, touchDone);            // or a short tap would count as a long press
   const row = !dlg && e.touches.length === 1 && !state.selecting && t.closest?.("#rows .row");
-  if (row && !t.closest("button, input")) swipe.press = setTimeout(() => {            // long press: start selecting with this row
+  const singer = row ? singerOf(t) : "";
+  if (singer) swipe.press = setTimeout(() => { swipe.done = true; singerHeld(singer); }, SINGER_HOLD_MS);      // the name: their songs, no selecting
+  else if (row && !t.closest("button, input")) swipe.press = setTimeout(() => {            // long press: start selecting with this row
     swipe.done = true; navigator.vibrate?.(15); setSelecting(true);
     if (row.dataset.group !== undefined) { for (const id of folderIds(row.dataset.group)) state.picked.add(id); renderSel(); draw(true); }
     else { const before = new Set(state.picked); togglePick(row.dataset.id, true); sel.anchor = row.dataset.id; swipe.range = { anchor: row.dataset.id, before }; }
@@ -3162,7 +3220,7 @@ function touchDone(e) {
 }
 document.addEventListener("touchend", touchDone, { passive: true });
 document.addEventListener("touchcancel", (e) => { if (swipe?.drag) { swipe.drag.cancelled = true; Tel.count(tel, "touchcancel:" + swipe.drag.kind); } touchDone(e); }, { passive: true });
-rowsBox.addEventListener("contextmenu", (e) => { if (state.selecting) e.preventDefault(); });      // the long press already did its job
+rowsBox.addEventListener("contextmenu", (e) => { if (state.selecting || (e.pointerType !== "mouse" && singerOf(e.target))) e.preventDefault(); });      // the long press already did its job
 // Double tap on the big cover: favourite, with a heart that pops.
 $("npCover").addEventListener("dblclick", () => {
   if (!panel.open || !state.current) return;

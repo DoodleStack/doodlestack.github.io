@@ -144,8 +144,7 @@ main { flex: 1; overflow-y: auto; position: relative; overscroll-behavior: conta
 .title, .artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .title { font-weight: 600; }
 .artist { color: var(--dim); font-size: var(--fs-s); }
-.artist .by { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-.artist .by:hover { color: var(--accent); }
+.artist .by { text-decoration: underline dotted; text-underline-offset: 3px; }
 .dur { color: var(--dim); font-size: var(--fs-s); flex: none; width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
 .row .icon { width: var(--ctl); min-width: var(--ctl); }
 .row .fav[aria-pressed="true"], #npFav[aria-pressed="true"] { color: var(--fav); }
@@ -632,7 +631,8 @@ body.np .speed { display: inline-flex; align-items: center; justify-content: cen
 .qkChips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .qkChips button { min-height: var(--ctl); border-radius: var(--r); text-align: start; padding: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qkChips button[aria-pressed="true"], #atList button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-#toast.act { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+#toast.act.show { pointer-events: auto; }
+#toast.act { display: flex; align-items: center; gap: 10px; }
 #toast button { background: transparent; border: 0; color: var(--accent); font-weight: 700; min-height: var(--ctl-s); padding: 0 6px; }
 .row .icon.add { color: var(--dim); }
 @media (max-width: 420px) { .row .dur { display: none; } }

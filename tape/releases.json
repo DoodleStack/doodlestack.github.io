@@ -1,5 +1,5 @@
 {
- "version": "2.41.0",
+ "version": "2.41.1",
  "date": "2027-01-01",
  "files": [
   "app.css",
@@ -46,6 +46,21 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.41.1",
+   "date": "2027-01-01",
+   "lead": "Songs are easy to tap again, above all on the car's screen in Compact and Auto. Every control that was on the screen is still there.",
+   "notes": [
+    "A tap on the singer's name plays the song, like a tap anywhere else on it. Double-tap the name, or hold it for one second, to open all songs by that singer. This is so on every screen; with a mouse too.",
+    "Fixed: the browser pulled touches near the singer's name to it, so a tap on a song's title often opened the singer instead of playing.",
+    "Fixed: the position bar of the small player at the bottom reached out, unseen, over the songs just above it. A tap there jumped in the playing song. The bar now stays inside the player, which is a little taller for it.",
+    "Fixed: a message with a button (after Shuffle or Repeat, for example) left its button behind, unseen, over the songs when it went away.",
+    "Fixed: when the list was drawn anew under a finger, a short tap could count as a long press and start selecting songs.",
+    "The heart and ⋯ take fewer touches meant for the song. In the car's size they still have the full 56 px to touch.",
+    "Holding a song anywhere but on the singer's name still starts selecting. In Get new music a tap on a name still searches for that singer.",
+    "Limit: tried with a simulated car screen, phone and mouse, not in the real car."
+   ]
+  },
   {
    "version": "2.41.0",
    "date": "2027-01-01",
