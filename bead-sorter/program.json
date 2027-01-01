@@ -1,11 +1,12 @@
 {
- "version": "7.5.0",
- "released": "2027-01-01T06:49Z",
- "file": "bead-sorter-program-7.5.0.zip",
- "size": 2324449,
- "sha256": "deeef2fb95e787767521bfcfb0b7d15b8074cb5581a31c161b162d2015bfb8be",
+ "version": "7.6.0",
+ "released": "2027-01-01T07:53Z",
+ "file": "bead-sorter-program-7.6.0.zip",
+ "size": 2358144,
+ "sha256": "c72f5e5755c9f0d5e2f651ad0532c31607b415c901bc10e1c4d4b4a91e67c87f",
  "notes": [
-  "A page shows how well the machine knows its colors: cross validation, learning curve, mix-ups and every training.",
-  "Repaired: pictures at other exposures made colors wider than they are, so that more beads were unsure."
+  "Fewer unsure beads: the machine finds its limits from your own checked pictures. Press Measure now once.",
+  "The networks see only the bead. Six kinds of networks, and a contest between them.",
+  "Confusion matrix, course of the training, map of the colors, and a page to check many masks at once."
  ]
 }
