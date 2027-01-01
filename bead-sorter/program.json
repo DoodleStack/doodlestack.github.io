@@ -1,17 +1,13 @@
 {
- "version": "7.1.0",
- "released": "2027-01-01T00:44Z",
- "file": "bead-sorter-program-7.1.0.zip",
- "size": 2250847,
- "sha256": "08598dcceb1628663c011425c5e8c8031b41b7aae7253f7fa4c21dc2c8f89b12",
+ "version": "7.1.1",
+ "released": "2027-01-01T02:35Z",
+ "file": "bead-sorter-program-7.1.1.zip",
+ "size": 2255036,
+ "sha256": "14c3e8fc51c9426a9d96e22ed6a0a5ccc1d0fe935cbc21572ef6adfae9652c15",
  "notes": [
-  "The workshop page works again.",
-  "The program updates itself from the public page.",
-  "Draw my own: large area, undo, saved by itself, earlier steps.",
-  "Pegboards: hexagon, heart, circle, star, oval and your own from a photo.",
-  "169 bead ideas, small to huge.",
-  "Teach colors: runs of one color at several exposures.",
-  "Check and correct in order of capture.",
-  "Camera, settings and motors beside a live picture."
+  "A tap on any bead picture shows that capture.",
+  "Pictures from teaching, with their exposures, in Check and correct.",
+  "The notice about different beads goes away once they are checked.",
+  "Repaired: some beads had the exposure pictures of another bead. Press Learn once afterwards."
  ]
 }
