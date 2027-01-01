@@ -1,6 +1,6 @@
 {
- "version": "2.40.1",
- "date": "2026-12-30",
+ "version": "2.41.0",
+ "date": "2027-01-01",
  "files": [
   "app.css",
   "app.js",
@@ -46,6 +46,21 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.41.0",
+   "date": "2027-01-01",
+   "lead": "One list of favourites for everybody, the same on every device. The owner chose this. Every control that was on the screen is still there.",
+   "notes": [
+    "The first favourites were kept as \"everyone's\". Since TAPE asks who is listening, a device showed only that person's own hearts, so the first ones seemed gone. The PC now puts everyone's and each person's own hearts into one list, by itself, once, when it runs this version. From then on a heart given by anyone shows everywhere.",
+    "On the PC, Settings, People says how many favourites there are. Separate them again takes it back: nobody's own list was changed.",
+    "A song that has a heart but whose file is not there now gets its heart back when the file turns up.",
+    "Two PCs with the same music folder now have the same favourites. Each had its own before. The list is in the music folder, _player/favourites.json.",
+    "Fixed: when a name that already existed was added again on a second device through Google Drive, every heart given on that device was dropped without a word. The device now becomes the person who was there first and sends the hearts it still has.",
+    "Fixed: a heart for everyone given without a connection never left the device. It is now kept and sent later, as each person's own hearts already were.",
+    "Once on each device, hearts that had stayed there are sent too: on songs kept in the browser before the library was connected, and from before 2.30.0 without a connection. A heart you took away on another device can come back this once.",
+    "Limits: the PC must run this version (git pull, then restart). Each device must be opened once with a connection. Hearts that were already dropped and are no longer on the device cannot be brought back. Not tried on the owner's real library, phone, car, Drive or on Windows."
+   ]
+  },
   {
    "version": "2.40.1",
    "date": "2026-12-30",

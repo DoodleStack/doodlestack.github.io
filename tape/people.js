@@ -48,6 +48,9 @@ export function sharesAllowed(policy) {
   return p === "shared" ? ["all", "edit"] : p === "private" ? ["private"] : ["all", "edit", "private"];
 }
 
+/** A name as the PC compares it: without extra spaces, capitals do not count. */
+const nameKey = (name) => String(name || "").trim().split(/\s+/).join(" ").toLowerCase();
+
 /**
  * Who this device is, after asking the PC (or Google Drive) who exists.
  *
@@ -55,7 +58,7 @@ export function sharesAllowed(policy) {
  * not be read: signed out, offline, PC not running), `pending` what the device sent and the PC has not taken in yet.
  * The device's person is given up (`forget`) only when a list was really read and that person is not on it. An answer
  * that could not be read never forgets anyone. `noFile` in the answer means nobody has been written down yet, which is
- * not the same as "removed".
+ * not the same as "removed". `instead` is the id this device used for somebody the PC knows under another one.
  */
 export function whoAmI(kept, got, pending) {
   if (!kept || !kept.id) return { me: null, forget: false };
@@ -63,7 +66,11 @@ export function whoAmI(kept, got, pending) {
   if (!read || got.noFile) return { me: kept, forget: false };
   const found = got.profiles.find((p) => p.id === kept.id);
   if (found) return { me: found, forget: false };
-  if (pending && pending.newProfile === kept.id) return { me: kept, forget: false };
+  if (pending && pending.newProfile === kept.id) {
+    // Added here under a name the PC already had: it kept its own person, and drops what comes for this device's id.
+    const same = got.profiles.find((p) => nameKey(p.name) === nameKey(kept.name));
+    return same ? { me: same, forget: false, instead: kept.id } : { me: kept, forget: false };
+  }
   return { me: null, forget: true };
 }
 
@@ -81,6 +88,35 @@ export function mergeMine(fromPc, pending) {
   if (!pending || !pending.data) return pc;
   const pcTime = Date.parse(pc.updated || "") || 0;
   return pending.at > pcTime ? pending.data : pc;
+}
+
+/** Everything in `data` ({fav, hidden}) that `has` lacks, as changes to send for a person. Nothing is ever taken away. */
+export function missingMine(data, has, profile, at) {
+  const out = [];
+  for (const [key, field] of [["fav", "fav"], ["hide", "hidden"]]) {
+    const there = new Set(has?.[field] || []);
+    for (const file of data?.[field] || []) if (!there.has(file)) out.push({ profile, change: { [key]: { file, on: true } }, at });
+  }
+  return out;
+}
+
+/**
+ * Hearts for everyone that wait to be sent (`{everyone: true, file, on}` in the queue) laid over a fresh song list,
+ * so a heart given without a connection does not blink out when the list is read again.
+ */
+export function withWaiting(songs, queue) {
+  const last = new Map(queue.filter((u) => u.everyone).map((u) => [u.file, !!u.on]));
+  if (last.size) for (const s of songs) if (last.has(s.file)) s.fav = last.get(s.file);
+  return songs;
+}
+
+/**
+ * The songs of the library that were hearted on this device when its songs were still kept in the browser.
+ * `keyOf` gives artist and title as one key; `isOn` says whether the library's song has the heart already.
+ */
+export function deviceOnly(kept, library, keyOf, isOn) {
+  const hearts = new Set(kept.filter((s) => s.fav).map(keyOf));
+  return hearts.size ? library.filter((s) => s.file && hearts.has(keyOf(s)) && !isOn(s)) : [];
 }
 
 /** Turn one of my changes into my data at once (the PC does the same when it gets the change). */

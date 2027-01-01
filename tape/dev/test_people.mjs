@@ -38,4 +38,19 @@ assert.deepEqual(P.whoAmI(anna, { profiles: [{ id: "bbbb2222", name: "Ben" }] },
 assert.deepEqual(P.pendingMine({ profile: "aaaa1111", newProfile: "aaaa1111" }, "aaaa1111", { fav: ["x"] }, 5), { profile: "aaaa1111", data: { fav: ["x"] }, at: 5, newProfile: "aaaa1111" });
 assert.deepEqual(P.pendingMine(null, "aaaa1111", { fav: [] }, 5), { profile: "aaaa1111", data: { fav: [] }, at: 5 });
 assert.deepEqual(P.pendingMine({ newProfile: "other" }, "aaaa1111", {}, 5), { profile: "aaaa1111", data: {}, at: 5 });
+// a name the PC already had, added again on another device: the device becomes the person the PC knows, and sends what it has
+const twice = { id: "cccc3333", name: " anna " };
+assert.deepEqual(P.whoAmI(twice, { profiles: [anna] }, { newProfile: "cccc3333" }), { me: anna, forget: false, instead: "cccc3333" });
+assert.deepEqual(P.whoAmI(twice, { profiles: [anna] }, null), { me: null, forget: true });       // not new: really removed
+assert.deepEqual(P.missingMine({ fav: ["x", "y"], hidden: ["h"] }, { fav: ["y"] }, "aaaa1111", 7), [
+  { profile: "aaaa1111", change: { fav: { file: "x", on: true } }, at: 7 }, { profile: "aaaa1111", change: { hide: { file: "h", on: true } }, at: 7 }]);
+assert.deepEqual(P.missingMine(null, null, "aaaa1111", 7), []);
+// hearts for everyone that wait here show on a fresh list; the last word about a song counts
+const list = P.withWaiting([{ file: "x", fav: false }, { file: "y", fav: true }, { file: "z", fav: true }],
+  [{ everyone: true, file: "x", on: false }, { everyone: true, file: "x", on: true }, { everyone: true, file: "y", on: false }, { profile: "a", change: {} }]);
+assert.deepEqual(list.map((s) => s.fav), [true, false, true]);
+// songs once kept in this browser: only hearted ones, only those the library has without a heart
+const key = (s) => s.title;
+assert.deepEqual(P.deviceOnly([{ title: "a", fav: true }, { title: "b" }, { title: "c", fav: true }, { title: "q", fav: true }],
+  [{ file: "1", title: "a" }, { file: "2", title: "b" }, { file: "3", title: "c", fav: true }], key, (s) => s.fav).map((s) => s.file), ["1"]);
 console.log("people: all checks passed");

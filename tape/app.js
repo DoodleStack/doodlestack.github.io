@@ -846,8 +846,14 @@ async function loadPeople() {
     const known = await settings.get("peopleKnown", null);
     if (known) { people.list = known.list || []; people.policy = { ...People.DEFAULT_POLICY, ...(known.policy || {}) }; people.childCode = known.childCode || null; }
   }
-  people.admin = !!got?.admin;
+  people.admin = !!got?.admin; people.hearts = got?.hearts || null;
   const who = People.whoAmI(kept, got, pending);
+  if (who.instead) {                                                             // hearts given here so far went nowhere: send them for the person the PC has
+    const rest = (await settings.get("profileUnsent", [])).filter((u) => u.everyone || u.profile !== who.instead);
+    await settings.set("profileUnsent", [...rest, ...People.missingMine(pending.data, null, who.me.id, Date.now())]);
+    await settings.set("profile", who.me); await settings.set("profilePending", null);
+    return loadPeople();
+  }
   people.me = who.me;
   if (who.forget) await settings.set("profile", null);                           // removed on the PC
   if (people.me && !people.list.some((p) => p.id === people.me.id)) people.list = [...people.list, people.me];
@@ -856,22 +862,57 @@ async function loadPeople() {
   useMine(mine);
   showWho();
   kids.peopleRead();
+  if (people.read) await sendDeviceHearts(got?.mine, pending);
   resendMine();
 }
+/**
+ * Once on each device: hearts that never left it. Songs kept in this browser before the library was connected, hearts
+ * for everyone that were not taken in, and my own hearts the PC does not have (given without a connection before 2.30.0).
+ */
+async function sendDeviceHearts(has, pending) {
+  if (await settings.get("deviceHeartsSent", false) || !state.all.length) return;
+  const own = People.ownHearts(people.policy, people.me?.id), at = Date.now(), queue = await settings.get("profileUnsent", []);
+  const waits = new Set(queue.map((u) => (u.everyone ? u.file : u.change?.fav?.file)));
+  const found = People.deviceOnly(await songStore.all(), state.all, (s) => songKey(s.artist, s.title), favOf)
+    .map((s) => (own ? { profile: people.me.id, change: { fav: { file: s.file, on: true } }, at } : { everyone: true, file: s.file, on: true, at }));
+  if (source === drive) for (const [file, o] of Object.entries(drive.overlay)) if (o.fav === true) found.push({ everyone: true, file, on: true, at });
+  if (people.me && pending?.profile === people.me.id) found.push(...People.missingMine({ fav: pending.data?.fav }, has, people.me.id, at));
+  const fresh = found.filter((u) => !waits.has(u.everyone ? u.file : u.change.fav.file));
+  if (fresh.length) await settings.set("profileUnsent", [...queue, ...fresh]);
+  await settings.set("deviceHeartsSent", true);
+  if (!fresh.length) return;
+  let mine = people.mine; for (const u of fresh) if (!u.everyone) mine = People.applyMine(mine, u.change);
+  if (people.me) useMine(mine);
+  People.withWaiting(state.all, fresh);
+  toast(`${fresh.length} heart${fresh.length === 1 ? "" : "s"} that were only on this device go to your library`);
+}
+/** The library's songs, with the hearts that still wait here to be sent. */
+const readSongs = async () => People.withWaiting(await source.list(), await settings.get("profileUnsent", []));
 /**
  * Changes to my own data (a heart, a hidden song) that could not be sent are kept in "profileUnsent" and sent again by
  * themselves: at start, when the connection is back, when the page is looked at again. Until 2.29.0 they were only shown
  * as saved; nothing sent them again, and the next answer from the PC wiped them.
  */
 let resending = false;
+const SEND_AT_ONCE = 50;
+/** A waiting change as the PC reads it from the request box in Drive. */
+const forTheBox = (u) => (u.everyone ? { type: "change", file: u.file, fav: !!u.on } : { type: "change", profile: u.profile, ...u.change });
+/** Send a heart for everyone to the PC. A song that is not there any more cannot have one: that one is let go, not tried for ever. */
+async function postHeart(u) {
+  if (!state.all.length) throw new Error("the library is not read yet");
+  const song = state.all.find((s) => s.file === u.file);
+  if (!song) return;
+  const r = await fetch("api/song/" + encodeURIComponent(song.id), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fav: !!u.on }) });
+  if (!r.ok && r.status !== 404) throw new Error("the PC answered " + r.status);
+}
 async function resendMine() {
   if (resending || source === local || (source === drive && !tokenValid(driveToken))) return;
   resending = true;
   try {
     for (let unsent = await settings.get("profileUnsent", []); unsent.length; unsent = await settings.get("profileUnsent", [])) {
-      const u = unsent[0];
-      await postMine(u.profile, u.change);
-      await settings.set("profileUnsent", (await settings.get("profileUnsent", [])).slice(1));
+      const batch = source === drive ? unsent.slice(0, SEND_AT_ONCE) : [unsent[0]], u = batch.find((x) => x.profile) || batch[0];      // Drive: many in one file
+      if (source === drive) await drive.drop(batch.map(forTheBox)); else if (u.everyone) await postHeart(u); else await postMine(u.profile, u.change);
+      await settings.set("profileUnsent", (await settings.get("profileUnsent", [])).slice(batch.length));
       const was = await settings.get("profilePending", null);
       if (was && was.profile === u.profile) await settings.set("profilePending", { ...was, at: Date.now() });   // the PC has it from now, not from when the heart was given
     }
@@ -990,6 +1031,7 @@ function renderPeopleSettings() {
   kids.renderSettings();
   $("peopleBox").classList.toggle("hide", !(source === desktop && people.admin) || !!people.me?.child);       // not while a child sits at the PC
   if (!people.admin) return;
+  showOneList();
   $("polFav").value = people.policy.favourites; $("polLists").value = people.policy.playlists; $("polNew").checked = !!people.policy.allowNewProfiles;
   $("pplList").replaceChildren(...people.list.map((p) => rowOf(p.name, [p.child ? "child" : "", p.id === people.me?.id ? "this device" : ""].filter(Boolean).join(" · "), [
     button(p.child ? "Not a child" : "Child", () => peopleAdmin({ action: "child", id: p.id, child: !p.child }), p.child ? `${p.name} is not a child` : `${p.name} is a child`),
@@ -997,6 +1039,23 @@ function renderPeopleSettings() {
     button("Remove", async () => { if (confirm(`Remove ${p.name}? Their own favourites and hidden songs go; shared playlists stay.`)) await peopleAdmin({ action: "remove", id: p.id }); }, "Remove " + p.name)])));
   if (!people.list.length) $("pplList").textContent = "Nobody yet. Each device asks who is listening the first time.";
 }
+/** The line about one list of hearts: how many there are and the button that brings them together, or takes that back. */
+function showOneList() {
+  const h = people.hearts, one = people.policy.favourites === "shared", own = people.list.filter((p) => h?.own?.[p.id]);
+  $("oneListLine").classList.toggle("hide", !h); if (!h) return;
+  $("oneListGo").textContent = one ? "Separate them again" : "Put all hearts in one list";
+  $("oneListText").textContent = one
+    ? `One list of favourites for everybody: ${h.all}, the same on every device.` + (h.added ? ` ${h.added} came from people's own lists.` : "") + (h.lost ? ` ${h.lost} could not be matched: their song files are gone (Library tools, Moved songs).` : "")
+    : `Favourites now: ${[`${h.all} for everyone`, ...own.map((p) => `${h.own[p.id]} of ${p.name}`)].join(", ")}. A device where somebody is chosen shows only that person's own.`;
+}
+$("oneListGo").onclick = async () => {
+  const one = people.policy.favourites === "shared";
+  $("oneListGo").disabled = true;
+  await peopleAdmin({ action: "policy", policy: { favourites: one ? "both" : "shared" } });
+  await reload();
+  $("oneListGo").disabled = false;
+  if ((people.policy.favourites === "shared") !== one) toast(one ? "Everybody has their own hearts again" : `One list for everybody: ${people.hearts?.all ?? ""} favourites`);
+};
 async function peopleAdmin(body) {
   try { await postJson("api/profiles", body); } catch (e) { toast(e.message); }
   await loadPeople(); renderPeopleSettings(); refresh(false);
@@ -1212,10 +1271,23 @@ async function toggleFav(song) {            // shown at once; put back if it cou
   await toggleSharedFav(song);
 }
 async function toggleSharedFav(song) {
-  const was = !!song.fav;
-  song.fav = !was; draw(true); showNowFav();
-  if (!(await change(song, { fav: !was }))) { song.fav = was; draw(true); showNowFav(); return; }
+  const on = !song.fav;
+  song.fav = on; draw(true); showNowFav();
+  if (source === local) { if (!(await change(song, { fav: on }))) { song.fav = !on; draw(true); showNowFav(); return; } }
+  else await sendForAll(song, on);
   if (state.favOnly) refresh(false);
+}
+/** Send a heart for everyone; one that does not get through is kept and sent later, in order, like my own (`resendMine`). */
+async function sendForAll(song, on) {
+  const waiting = await settings.get("profileUnsent", []);
+  try {
+    if (waiting.length) throw new Error("earlier changes are still waiting");
+    await source.change(song, { fav: on });
+  } catch (e) {
+    song.fav = on;
+    await settings.set("profileUnsent", [...waiting, { everyone: true, file: song.file, on, at: Date.now() }]);
+    if (waiting.length) resendMine(); else toast("Saved on this device; the PC gets it later (" + e.message + ")");
+  }
 }
 function openSongMenu(song) {
   state.menuFor = song.id;
@@ -3223,7 +3295,7 @@ async function liveCheck() {
   if (liveBusy || source === local || document.hidden || !state.all.length) return;
   liveBusy = true;
   try {
-    const fresh = await source.list();
+    const fresh = await readSongs();
     if (libraryPrint(fresh) !== libraryPrint(state.all)) {
       const before = new Set(state.all.map((x) => x.id)), added = fresh.filter((x) => !before.has(x.id));
       const now = state.byId.get(state.current), hid = !!now && kids.hides(now);
@@ -3816,9 +3888,9 @@ function showSkeleton(n = 8) {              // the shape of song rows while the 
 }
 async function reload() {
   if (!state.all.length) showSkeleton();
-  try { state.all = await source.list(); }
+  try { state.all = await readSongs(); }
   catch (e) {
-    const offline = source === drive ? await drive.offlineList() : [];
+    const offline = source === drive ? People.withWaiting(await drive.offlineList(), await settings.get("profileUnsent", [])) : [];
     if (offline.length) {
       state.all = offline; state.byId = new Map(offline.map((s) => [s.id, s]));
       toast(`Google Drive not reachable (${e.message}): showing the ${offline.length} song${offline.length === 1 ? "" : "s"} kept on this device`);

@@ -368,6 +368,7 @@ try { if (!localStorage.getItem("npSide")) localStorage.setItem("npSide", "right
   <fieldset id="peopleBox" class="look hide"><legend>People (this PC decides)</legend>
     <p class="dim">Profiles keep each person's favourites and hidden songs apart. They are not passwords: anyone who can open the library can read all of it.</p>
     <div id="pplList" class="flist"></div>
+    <div id="oneListLine" class="hide"><p class="dim" id="oneListText"></p><button id="oneListGo" type="button">Put all hearts in one list</button></div>
     <label class="line">Favourites <select id="polFav"><option value="both">Everyone's and each person's own</option><option value="shared">Only everyone's</option><option value="private">Only each person's own</option></select></label>
     <label class="line">Playlists <select id="polLists"><option value="both">Shared or private, as each owner chooses</option><option value="shared">Always shared</option><option value="private">Always private</option></select></label>
     <label class="check"><input type="checkbox" id="polNew"> Devices may add new people</label>
