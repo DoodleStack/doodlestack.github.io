@@ -1,5 +1,5 @@
 // Keeps the whole app on the device, so that it opens without internet. Only its own files; what goes to a cloud or to the machine is not touched.
-const NAME = "bead-sorter-7.6.0-b56d4b3857", FILES = ["./","./app.css","./app.js","./fonts/fredoka-latin-wght-normal.woff2","./fonts/noto-nastaliq-urdu-arabic-wght-normal.woff2","./fonts/nunito-latin-wght-normal.woff2","./icon-180.png","./icon-192.png","./icon-512.png","./icon-mask-512.png","./icon.svg","./lang/en.json","./lang/nb.json","./lang/ur.json","./manifest.webmanifest","./privacy.html"];
+const NAME = "bead-sorter-7.7.0-3359c6e64c", FILES = ["./","./app.css","./app.js","./fonts/fredoka-latin-wght-normal.woff2","./fonts/noto-nastaliq-urdu-arabic-wght-normal.woff2","./fonts/nunito-latin-wght-normal.woff2","./icon-180.png","./icon-192.png","./icon-512.png","./icon-mask-512.png","./icon.svg","./lang/en.json","./lang/nb.json","./lang/ur.json","./manifest.webmanifest","./privacy.html"];
 addEventListener("install", e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(n => n.startsWith("bead-sorter-") && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener("fetch", e => {
