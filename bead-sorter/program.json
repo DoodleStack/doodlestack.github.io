@@ -1,12 +1,13 @@
 {
- "version": "7.7.0",
- "released": "2027-01-01T08:37Z",
- "file": "bead-sorter-program-7.7.0.zip",
- "size": 2408290,
- "sha256": "6d9b7c69fb58dd104c71735e695508fc84b727c1585c93d728fbf2641eaa5aa4",
+ "version": "7.7.1",
+ "released": "2027-01-01T09:30Z",
+ "file": "bead-sorter-program-7.7.1.zip",
+ "size": 2408662,
+ "sha256": "36cb7c104fc6323033baedb704d515a8d6ffeee41564a5b2717d0f371ff93127",
  "notes": [
   "All charts from 7.5 are back, and every page of the measuring is always visible.",
   "Real outlines along the edge of the bead. Pull their points or draw them with the finger.",
-  "Four steps with a contest each. A computer or phone can do the learning for the machine: see Who computes?"
+  "Four steps with a contest each. A computer or phone can do the learning for the machine: see Who computes?",
+  "Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail."
  ]
 }
