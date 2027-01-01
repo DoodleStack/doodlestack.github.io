@@ -1,11 +1,11 @@
 {
- "version": "7.4.0",
- "released": "2027-01-01T06:29Z",
- "file": "bead-sorter-program-7.4.0.zip",
- "size": 2311966,
- "sha256": "b037f6eda0a1ee41148b3f0558cb7d0d7acc45d1cd680d857d467c924d27e26c",
+ "version": "7.5.0",
+ "released": "2027-01-01T06:49Z",
+ "file": "bead-sorter-program-7.5.0.zip",
+ "size": 2324449,
+ "sha256": "deeef2fb95e787767521bfcfb0b7d15b8074cb5581a31c161b162d2015bfb8be",
  "notes": [
-  "310 bead ideas with new themes: the year and its holidays, Norway, Pakistan, famous places, games, funny fellows and kittens.",
-  "Grown-ups choose which categories and ideas are visible."
+  "A page shows how well the machine knows its colors: cross validation, learning curve, mix-ups and every training.",
+  "Repaired: pictures at other exposures made colors wider than they are, so that more beads were unsure."
  ]
 }
