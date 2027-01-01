@@ -1,12 +1,12 @@
 {
- "version": "7.2.0",
- "released": "2027-01-01T05:43Z",
- "file": "bead-sorter-program-7.2.0.zip",
- "size": 2266759,
- "sha256": "98e5ed8d11427c4c4fcdba7a26e3307088ae905d2cd39c7fdc70f5c188e90b76",
+ "version": "7.3.0",
+ "released": "2027-01-01T06:06Z",
+ "file": "bead-sorter-program-7.3.0.zip",
+ "size": 2276337,
+ "sha256": "1c98f9cd82ead92ee519fe292d0b42b67b87a99253705f31e432d43a5864df01",
  "notes": [
-  "Listens to the motors of chute and wheel and tells when one is stuck or silent. Switch it on under Health and log.",
-  "The microphone is on for a few seconds only, and the sound never leaves the machine.",
-  "A stuck chute stops the sorting before more beads land in wrong drawers."
+  "The outline of the bead shows on every picture. Switch it on and off in Check and correct.",
+  "After learning, the small network also looks at the unchecked pictures again.",
+  "New page About: what changed in every version."
  ]
 }
