@@ -1,12 +1,11 @@
 {
- "version": "7.3.0",
- "released": "2027-01-01T06:06Z",
- "file": "bead-sorter-program-7.3.0.zip",
- "size": 2276337,
- "sha256": "1c98f9cd82ead92ee519fe292d0b42b67b87a99253705f31e432d43a5864df01",
+ "version": "7.4.0",
+ "released": "2027-01-01T06:29Z",
+ "file": "bead-sorter-program-7.4.0.zip",
+ "size": 2311966,
+ "sha256": "b037f6eda0a1ee41148b3f0558cb7d0d7acc45d1cd680d857d467c924d27e26c",
  "notes": [
-  "The outline of the bead shows on every picture. Switch it on and off in Check and correct.",
-  "After learning, the small network also looks at the unchecked pictures again.",
-  "New page About: what changed in every version."
+  "310 bead ideas with new themes: the year and its holidays, Norway, Pakistan, famous places, games, funny fellows and kittens.",
+  "Grown-ups choose which categories and ideas are visible."
  ]
 }
