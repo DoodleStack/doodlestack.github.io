@@ -1,13 +1,12 @@
 {
- "version": "7.7.1",
- "released": "2027-01-01T09:30Z",
- "file": "bead-sorter-program-7.7.1.zip",
- "size": 2408662,
- "sha256": "36cb7c104fc6323033baedb704d515a8d6ffeee41564a5b2717d0f371ff93127",
+ "version": "7.8.0",
+ "released": "2027-01-01T10:47Z",
+ "file": "bead-sorter-program-7.8.0.zip",
+ "size": 2828757,
+ "sha256": "780e5f23d3405dc39c48699782b1655b2b133ad3b6af8d4e801805566b555105",
  "notes": [
-  "All charts from 7.5 are back, and every page of the measuring is always visible.",
-  "Real outlines along the edge of the bead. Pull their points or draw them with the finger.",
-  "Four steps with a contest each. A computer or phone can do the learning for the machine: see Who computes?",
-  "Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail."
+  "Ready-made models, taught with real pictures, mark the bead point by point and help with the color. Press Learn now once after this update.",
+  "Outlines are drawn again, also where none was found before.",
+  "The models learn on from your corrections. One switch turns them off."
  ]
 }

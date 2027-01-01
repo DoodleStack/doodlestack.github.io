@@ -1996,7 +1996,6 @@
 "Winner": "فاتح",
 "The first guess of the network is right in {a} %.": "نیٹ ورک کا پہلا اندازہ {a} % میں درست ہے۔",
 "Which kind learns next?": "اگلی بار کون سی قسم سیکھے؟",
-"The winner of the contest, or the small network": "مقابلے کا فاتح، یا چھوٹا نیٹ ورک",
 "After changing this, press Measure again and then Learn now, so that the limits fit to it.": "اسے بدلنے کے بعد دوبارہ ناپیں دبائیں اور پھر ابھی سیکھیں، تاکہ حدیں اس سے میل کھائیں۔",
 "With the fixed limits from before 7.6": "7.6 سے پہلے کی مقررہ حدوں کے ساتھ",
 "The machine names a bead when it is {a} % sure.": "مشین موتی کو نام دیتی ہے جب اسے {a} % یقین ہو۔",
@@ -2155,5 +2154,19 @@
 "This device did not say who it is.": "اس آلے نے نہیں بتایا کہ وہ کون ہے۔",
 "That report cannot be read.": "وہ اطلاع پڑھی نہیں جا سکتی۔",
 "These numbers are not a network.": "یہ اعداد نیٹ ورک نہیں ہیں۔",
-"Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail.": "دو خیال نئے سرے سے بنائے گئے ہیں: اڑتے ہاتھوں والے ہیرو کے اب بازو اور ٹانگیں ہیں، اور جل پری بلی بھوری ہے اور اس کی دم سرخ ہے۔"
+"Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail.": "دو خیال نئے سرے سے بنائے گئے ہیں: اڑتے ہاتھوں والے ہیرو کے اب بازو اور ٹانگیں ہیں، اور جل پری بلی بھوری ہے اور اس کی دم سرخ ہے۔",
+"Ready-made models, taught with real pictures: one marks the bead point by point, the other sees the light around the bead, too, and helps with the color. They learn on from your corrections, and one switch turns them off.": "تیار ماڈل، جو اصلی تصویروں سے سکھائے گئے ہیں: ایک موتی کو نقطہ بہ نقطہ نشان زد کرتا ہے، دوسرا موتی کے ارد گرد کی روشنی بھی دیکھتا ہے اور رنگ پہچاننے میں مدد کرتا ہے۔ وہ آپ کی درستیوں سے مزید سیکھتے ہیں، اور ایک بٹن انہیں بند کر دیتا ہے۔",
+"All outlines that nobody confirmed are drawn again once, also where none was found before.": "وہ تمام خاکے جن کی کسی نے تصدیق نہیں کی، ایک بار نئے سرے سے بنائے جاتے ہیں، وہاں بھی جہاں پہلے کوئی نہیں ملا تھا۔",
+"The ready-made model draws them now. It learns on from those that you confirm or correct.": "اب تیار ماڈل انہیں بناتا ہے۔ جن کی آپ تصدیق یا درستی کرتے ہیں، ان سے وہ مزید سیکھتا ہے۔",
+"Ready-made models": "تیار ماڈل",
+"Taught with {n} real pictures. They mark the bead and help with the color, and they learn on from your corrections.": "{n} اصلی تصویروں سے سکھائے گئے۔ وہ موتی کو نشان زد کرتے ہیں اور رنگ میں مدد دیتے ہیں، اور آپ کی درستیوں سے مزید سیکھتے ہیں۔",
+"Outlines after your corrections: {a} % overlap with yours, {b} % before.": "آپ کی درستیوں کے بعد خاکے: آپ کے خاکوں سے {a} % مطابقت، پہلے {b} %۔",
+"Ready-made model": "تیار ماڈل",
+"Was taught with real pictures before. Sees the light around the bead, too, and learns on from your pictures.": "پہلے سے اصلی تصویروں سے سکھایا گیا ہے۔ موتی کے ارد گرد کی روشنی بھی دیکھتا ہے، اور آپ کی تصویروں سے مزید سیکھتا ہے۔",
+"Marks the bead point by point": "موتی کو نقطہ بہ نقطہ نشان زد کرتا ہے",
+"The ready-made model is in use. It answers steps 1, 2 and 4 at once, so the winners of steps 1 and 2 are only for comparison.": "تیار ماڈل استعمال میں ہے۔ وہ مرحلہ 1، 2 اور 4 کا جواب ایک ساتھ دیتا ہے، اس لیے مرحلہ 1 اور 2 کے فاتح صرف موازنے کے لیے ہیں۔",
+"The whole picture, and where the bead lies in it. So it can tell a color from a tint of the light.": "پوری تصویر، اور یہ کہ موتی اس میں کہاں ہے۔ اس طرح وہ رنگ اور روشنی کی رنگت میں فرق کر سکتا ہے۔",
+"What the ready-made model sees in the picture. Which color that means is learned from your pictures.": "تیار ماڈل تصویر میں جو دیکھتا ہے۔ اس کا مطلب کون سا رنگ ہے، یہ آپ کی تصویروں سے سیکھا جاتا ہے۔",
+"The winner of the contest. Before that, the ready-made model, or the small network if it is off.": "مقابلے کا فاتح۔ اس سے پہلے تیار ماڈل، یا اگر وہ بند ہو تو چھوٹا نیٹ ورک۔",
+"The ready-made model sees the whole picture. It is never tested on pictures that it was taught with, so then fewer pictures count.": "تیار ماڈل پوری تصویر دیکھتا ہے۔ اسے کبھی ان تصویروں پر نہیں آزمایا جاتا جن سے اسے سکھایا گیا، اس لیے تب کم تصویریں گنی جاتی ہیں۔"
 }

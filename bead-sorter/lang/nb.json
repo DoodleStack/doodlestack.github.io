@@ -1996,7 +1996,6 @@
 "Winner": "Vinner",
 "The first guess of the network is right in {a} %.": "Det første gjettet til nettverket er riktig i {a} %.",
 "Which kind learns next?": "Hvilken type lærer neste gang?",
-"The winner of the contest, or the small network": "Vinneren av konkurransen, eller det lille nettverket",
 "After changing this, press Measure again and then Learn now, so that the limits fit to it.": "Når du har endret dette, trykk på Mål på nytt og så Lær nå, slik at grensene passer til det.",
 "With the fixed limits from before 7.6": "Med de faste grensene fra før 7.6",
 "The machine names a bead when it is {a} % sure.": "Maskinen gir en perle navn når den er {a} % sikker.",
@@ -2155,5 +2154,19 @@
 "This device did not say who it is.": "Denne enheten sa ikke hvem den er.",
 "That report cannot be read.": "Den meldingen kan ikke leses.",
 "These numbers are not a network.": "Disse tallene er ikke et nettverk.",
-"Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail.": "To ideer er tegnet på nytt: helten med flyvende hender har armer og bein, og havfruekattungen er brun med rød hale."
+"Two ideas are drawn anew: the hero with flying hands has arms and legs, and the mermaid kitten is brown with a red tail.": "To ideer er tegnet på nytt: helten med flyvende hender har armer og bein, og havfruekattungen er brun med rød hale.",
+"Ready-made models, taught with real pictures: one marks the bead point by point, the other sees the light around the bead, too, and helps with the color. They learn on from your corrections, and one switch turns them off.": "Ferdige modeller, lært opp med ekte bilder: én merker perlen punkt for punkt, den andre ser også lyset rundt perlen og hjelper med fargen. De lærer videre av rettelsene dine, og én bryter slår dem av.",
+"All outlines that nobody confirmed are drawn again once, also where none was found before.": "Alle omriss som ingen har bekreftet, blir tegnet på nytt én gang, også der ingen ble funnet før.",
+"The ready-made model draws them now. It learns on from those that you confirm or correct.": "Den ferdige modellen tegner dem nå. Den lærer videre av dem du bekrefter eller retter.",
+"Ready-made models": "Ferdige modeller",
+"Taught with {n} real pictures. They mark the bead and help with the color, and they learn on from your corrections.": "Lært opp med {n} ekte bilder. De merker perlen og hjelper med fargen, og de lærer videre av rettelsene dine.",
+"Outlines after your corrections: {a} % overlap with yours, {b} % before.": "Omriss etter rettelsene dine: {a} % overlapp med dine, {b} % før.",
+"Ready-made model": "Ferdig modell",
+"Was taught with real pictures before. Sees the light around the bead, too, and learns on from your pictures.": "Ble lært opp med ekte bilder på forhånd. Ser også lyset rundt perlen, og lærer videre av bildene dine.",
+"Marks the bead point by point": "Merker perlen punkt for punkt",
+"The ready-made model is in use. It answers steps 1, 2 and 4 at once, so the winners of steps 1 and 2 are only for comparison.": "Den ferdige modellen er i bruk. Den svarer på trinn 1, 2 og 4 på én gang, så vinnerne av trinn 1 og 2 er bare til sammenligning.",
+"The whole picture, and where the bead lies in it. So it can tell a color from a tint of the light.": "Hele bildet, og hvor perlen ligger i det. Slik kan den skille en farge fra et fargestikk i lyset.",
+"What the ready-made model sees in the picture. Which color that means is learned from your pictures.": "Det den ferdige modellen ser i bildet. Hvilken farge det betyr, lærer den av bildene dine.",
+"The winner of the contest. Before that, the ready-made model, or the small network if it is off.": "Vinneren av konkurransen. Før det den ferdige modellen, eller det lille nettverket hvis den er av.",
+"The ready-made model sees the whole picture. It is never tested on pictures that it was taught with, so then fewer pictures count.": "Den ferdige modellen ser hele bildet. Den blir aldri prøvd på bilder den ble lært opp med, så da teller færre bilder."
 }
