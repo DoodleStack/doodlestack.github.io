@@ -15,6 +15,7 @@ export const SLIDERS = [
   { id: "space", name: "Spacing", min: 50, max: 180 },
   { id: "bar", name: "Player bar", min: 80, max: 160 },
   { id: "big", name: "Big player", min: 70, max: 150 },
+  { id: "side", name: "Side player width", min: 60, max: 180, beside: true },   // only where the big player stands beside the songs
   { id: "lyrics", name: "Lyrics", min: 70, max: 180 },
 ];
 export const STEP = 5;
@@ -61,8 +62,10 @@ export function tightness(css, width) {
   return name - label >= enough ? 0 : name >= enough ? 1 : 2;
 }
 
-/** Every size for one screen. Returns { css: {token: value}, held: [slider ids that reached what fits], kind }. */
-export function sizesFor({ w, h, touch = false, view = "auto", tune = {} }) {
+/** Every size for one screen. `coarse`: the browser itself says it is a touch screen; some cars say they have a mouse and get the
+    touch sizes after the first touch, but keep the half-screen player.
+    Returns { css: {token: value}, held: [slider ids that reached what fits], kind, beside: the big player leaves room for the songs }. */
+export function sizesFor({ w, h, touch = false, coarse = touch, view = "auto", tune = {} }) {
   const { name, t } = screenKind(w, h, touch), k = {};
   for (const s of SLIDERS) k[s.id] = (cleanTune(tune)[s.id] || 100) / 100;
   const held = new Set(), cap = (v, max, ...ids) => { if (v <= max + 0.01) return v; for (const id of ids) if (k[id] > 1) held.add(id); return max; };
@@ -76,7 +79,8 @@ export function sizesFor({ w, h, touch = false, view = "auto", tune = {} }) {
   s = { ...s };
   const tileBase = s.tile * grow;
   for (const key of Object.keys(s)) s[key] *= grow * k.all;
-  const wide = touch && w >= 1000;                                 // the big player is a panel beside the covers
+  const wide = touch && w >= 1000, beside = w > 900;               // beside: the big player stands next to the songs (app.css: from 901 px)
+  const slim = wide && coarse;                                     // there it is the car's panel (tape.css), elsewhere half the screen
   const panel0 = clamp(w * 0.31, 360, 560 * grow);
 
   const beforeRow = s.row - s.cover;
@@ -92,20 +96,25 @@ export function sizesFor({ w, h, touch = false, view = "auto", tune = {} }) {
   s.pad = cap(s.pad, w * 0.06, "space", "all");
 
   // the big player: its panel grows to the side, its contents only as far as the height holds them, its buttons as far as five fit beside each other
-  const used = wide ? 400 : 425, still = wide ? 132 : 105, coverMin = h * 0.13;
+  const used = slim ? 400 : 425, still = slim ? 140 : 105, coverMin = h * 0.13;
   const bigMax = Math.max(0.6, (h - still - coverMin) / used), viewBig = view === "large" ? 1.1 : view === "compact" ? 0.88 : 1;
   const bigWant = k.big * k.all * viewBig, big = cap(bigWant * (wide ? grow : 1), bigMax, "big", "all");
-  const panel = cap(clamp(panel0 * bigWant * (1 + Math.max(0, k.icons - 1) / 2), 300, 1e4), w * 0.42, "big", "all");
-  const five = wide ? (panel - 56) / 330 : ((touch || w <= 900 ? w : w / 2) - 56) / 290;
-  const bigB = Math.max(cap(big * k.icons, Math.min(bigMax, five), "icons", "big"), wide ? 0.65 : h < 500 ? 0.6 : 0.75), bigT = Math.max(Math.min(big * k.text, bigMax * 1.1), 0.7);
+  const carPanel = cap(clamp(panel0 * bigWant * (1 + Math.max(0, k.icons - 1) / 2), 300, 1e4), w * 0.42, ...(slim ? ["big", "all"] : []));
+  // its own slider works on top of that; the songs keep enough for their own top row: 44 % of a touch screen and 480 px, 36 % and 380 px with a mouse
+  const sideways = (base) => (k.side === 1 ? base : cap(floor(base * k.side, 300, "side"), Math.max(base, touch ? Math.min(w * 0.56, w - 480) : Math.min(w * 0.64, w - 380)), "side"));
+  const panel = !beside ? w : sideways(slim ? carPanel : w / 2);
+  const five = (panel - 56) / (slim ? 330 : 290);
+  const bigB = Math.max(cap(big * k.icons, Math.min(bigMax, five), "icons", "big"), slim ? 0.65 : h < 500 ? 0.6 : 0.75), bigT = Math.max(Math.min(big * k.text, bigMax * 1.1), 0.7);
 
   // the top: on a phone the round buttons have their own row, on a wide screen they share one with the tabs; beside a half-screen player there is half the room
-  const room0 = (wide ? w - panel : !touch && w > 900 ? w / 2 : w) - 2 * s.pad;
+  const left = w - (slim || (beside && !touch) ? panel : wide ? carPanel * Math.max(1, k.side) : 0);
+  if (k.side > 1 && beside) s.pad = cap(s.pad, left * 0.06, "space", "all");
+  const room0 = left - 2 * s.pad;
   s.round = cap(s.round, Math.max(wide ? (room0 * 0.62 - 50) / 7.4 : (room0 - 40) / 5.6, 32), "icons", "all");
   s.pill = Math.max(cap(s.pill, wide ? room0 * 0.075 : w * 0.17, "icons", "all"), s.fsS * 1.4 + 8);
   s.cover = cap(s.cover, Math.min(w * 0.24, h * 0.3), "covers", "all");
   s.tile = floor(s.tile, touch ? 96 : 84, "covers", "all");
-  s.tile = cap(s.tile, (wide ? w - panel : w) * 0.9, "covers", "all");
+  s.tile = cap(s.tile, (wide ? left : w) * 0.9, "covers", "all");
   // the two round buttons on a cover never meet, and the invisible margin for a finger around them (app and car sizes) ends before the other one
   s.dot = Math.max(Math.min(s.dot, (s.tile - 20) * 0.34), 24);
   const hit = (wide && view !== "compact") || view === "large" ? clamp((s.tile - 40 - 2 * s.dot) / 2, 0, 13) : 0;
@@ -135,7 +144,7 @@ export function sizesFor({ w, h, touch = false, view = "auto", tune = {} }) {
     "--bar-ctl": px(Math.max(s.ctl * bar, touch ? 32 : 24)), "--bar-ctl-s": px(Math.max(s.ctlS * bar, touch ? 30 : 22)), "--bar-icon": px(s.icon * bar), "--bar-fs": px(s.fs * bar), "--bar-fs-s": px(s.fsS * bar),
     "--k-icons": ratio(s.icon / 20), "--k-space": ratio(k.space), "--k-big": ratio(big), "--k-big-b": ratio(bigB), "--k-big-i": ratio(Math.max(0.6, Math.min(big * k.icons, bigB * 1.35))), "--k-big-t": ratio(bigT),
     "--k-lyrics": ratio(clamp(k.lyrics * k.text * k.all * (wide ? grow : 1) * (view === "large" ? 1.1 : view === "compact" ? 0.88 : 1), 0.5, 2.4)),
-    "--np-w": Math.round(panel) + "px", "--np-cover": Math.round(clamp(h - still - used * Math.max(bigB, big), coverMin, h * 0.25 * Math.max(1, big))) + "px",
+    "--np-w": Math.round(panel) + "px", "--np-cover": Math.round(clamp(h - still - used * Math.max(bigB, big), coverMin, h * 0.25 * Math.max(1, big, slim ? k.side : 1))) + "px",
   };
-  return { css, held: [...held], kind: name };
+  return { css, held: [...held], kind: name, beside };
 }

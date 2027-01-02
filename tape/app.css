@@ -408,8 +408,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none; }
 .sideHead, #npExpand { display: none; }
 footer:not(.idle) #npExpand { display: inline-flex; }
 #npCover { cursor: pointer; }
-body.np-left { padding-left: 50vw; } body.np-right { padding-right: 50vw; }
-body.np footer { position: fixed; top: 0; bottom: 0; width: 50vw; z-index: 12; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: clamp(8px, 2.2vh, 22px);
+body.np-left { padding-left: var(--np-w, 50vw); } body.np-right { padding-right: var(--np-w, 50vw); }
+body.np footer { position: fixed; top: 0; bottom: 0; width: var(--np-w, 50vw); z-index: 12; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: clamp(8px, 2.2vh, 22px);
   padding: calc(var(--ctl) + 20px + env(safe-area-inset-top)) clamp(18px, 4vw, 56px) max(18px, env(safe-area-inset-bottom)); border: 0; overflow: hidden; isolation: isolate;
   background: #10141a; color: #fff; color-scheme: dark;
   --txt: #fff; --dim: rgba(255, 255, 255, .72); --line: rgba(255, 255, 255, .22); --raise: rgba(255, 255, 255, .14); --card: #10141a;
@@ -435,7 +435,7 @@ body.np .now .icon svg, body.np .controls .icon svg { width: calc(var(--icon) + 
 body.np .controls .icon.main { width: calc(var(--play) + 22px); min-width: calc(var(--play) + 22px); height: calc(var(--play) + 22px); background: #fff; color: #10141a; }
 body.np .controls .icon.main svg { width: calc(var(--icon) + 18px); height: calc(var(--icon) + 18px); }
 body.np .volume { display: flex; flex-basis: 100%; justify-content: center; margin-top: 4px; } body.np #volume { width: min(70%, 320px); }
-body.np #jumpNow { bottom: 18px; } body.np-right #jumpNow { right: calc(50vw + 14px); }
+body.np #jumpNow { bottom: 18px; } body.np-right #jumpNow { right: calc(var(--np-w, 50vw) + 14px); }
 body.np #toast { bottom: 24px; }
 @media (max-width: 700px) {                       /* a phone: the big player is the whole screen */
   body.np-left, body.np-right { padding: 0; }

@@ -1,5 +1,5 @@
 /* Keeps the player usable without internet. Network first, so a new version always wins; the saved copy is the fallback. */
-var CACHE = "music-v61";
+var CACHE = "music-v62";
 /* How long to wait for the network before the saved copy is shown. */
 var NET_WAIT_MS = 3000;
 var FILES = ["./", "app.css", "tape.css", "tape.js", "icon.svg", "app.js", "volume.js", "version.js", "update.js", "releases.json", "db.js", "tags.js", "library.js", "shuffle.js", "sizes.js", "listsync.js", "liststore.js", "lists.js", "songs.js", "details.js", "tools.js", "listen.js", "parts.js", "devcheck.js", "devprobes.js", "language.js", "find.js", "lyrics.js", "voice.js", "handoff.js", "youtube.js", "wave.js", "playback.js", "motion.js", "select.js", "people.js", "kids.js", "telemetry.js", "drive.js", "qr.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];

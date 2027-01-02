@@ -1,5 +1,5 @@
 {
- "version": "2.42.0",
+ "version": "2.43.0",
  "date": "2027-01-02",
  "files": [
   "app.css",
@@ -47,6 +47,19 @@
   "youtube.js"
  ],
  "releases": [
+  {
+   "version": "2.43.0",
+   "date": "2027-01-02",
+   "lead": "The player at the side has its own width slider. Every control that was on the screen is still there.",
+   "notes": [
+    "New in Adjust sizes: Side player width, 60 % to 180 %. It moves the edge between the big player and the songs, on a car's screen, a wide tablet and a computer. Nothing else changes size, except that the player's buttons get smaller when it becomes too narrow for them.",
+    "Before, only Big player changed the width, together with everything inside it, and only on touch screens. On a computer the big player was always half the window.",
+    "The songs always keep enough room; when the player cannot get wider, the slider says so. On a phone the slider is not shown, because there the big player is the whole screen.",
+    "Big player and Side player width say \"seen in the big player\" while it is closed.",
+    "Fixed: on a low car screen (1024 × 600) with every slider at its largest, the volume at the bottom of the big player was cut off.",
+    "Not tried on a real car or tablet, only at their screen sizes in a browser."
+   ]
+  },
   {
    "version": "2.42.0",
    "date": "2027-01-02",

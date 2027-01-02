@@ -3774,13 +3774,13 @@ function screenSize() {
   // An on-screen keyboard makes the page lower for a moment: that is not another screen, so nothing shrinks while typing.
   if (sizing.w === w && h < sizing.h && document.activeElement?.matches(TYPING)) h = sizing.h;
   sizing.w = w; sizing.h = h;
-  return { w, h, touch: touchy() };
+  return { w, h, touch: touchy(), coarse: matchMedia("(pointer: coarse)").matches };
 }
 /** Put the sizes on the page. The song at the top of the list stays there. */
 function applySizes() {
   const root = document.documentElement, on = screenSize(), got = sizesFor({ ...on, view: sizing.view, tune: sizing.tune });
   const was = grid(), at = was.h ? Math.floor(scroller.scrollTop / was.h) * was.cols : 0, within = was.h ? (scroller.scrollTop % was.h) / was.h : 0;
-  sizing.held = got.held; sizing.kind = got.kind;
+  sizing.held = got.held; sizing.kind = got.kind; sizing.beside = got.beside;
   for (const [k, v] of Object.entries(got.css)) root.style.setProperty(k, v);
   // the page reads this before it first draws (index.html), so it does not jump to its sizes after starting
   try { localStorage.setItem("sizeNow", JSON.stringify({ w: on.w, h: on.h, css: got.css })); } catch (e) { /* it jumps once */ }
@@ -3828,13 +3828,14 @@ function buildSizes() {
   }));
 }
 function renderSizes() {
-  const box = $("sizeDialog"), plain = sizesFor({ ...screenSize(), view: "auto" }).css;
+  const box = $("sizeDialog"), unseen = !document.body.classList.contains("np"), plain = sizesFor({ ...screenSize(), view: "auto" }).css;
   for (const [k, v] of Object.entries(plain)) box.style.setProperty(k, v);
   for (const s of SLIDERS) {
     const row = box.querySelector(`[data-slider="${s.id}"]`), v = sizing.tune[s.id] || 100, held = sizing.held.includes(s.id), bar = row.querySelector("input");
     if (Number(bar.value) !== v) bar.value = v;
     bar.setAttribute("aria-valuetext", v + " percent"); row.classList.toggle("held", held);
-    row.querySelector("output").textContent = `${v} %` + (held ? (v > 100 ? " · as large as fits here" : " · as small as works here") : "");
+    row.querySelector("output").textContent = `${v} %` + (held ? (v > 100 ? " · as large as fits here" : " · as small as works here") : unseen && (s.beside || s.id === "big") ? " · seen in the big player" : "");
+    row.classList.toggle("hide", !!s.beside && !sizing.beside);                    // a phone's big player is the whole screen
   }
   for (const b of $("szView").children) b.setAttribute("aria-pressed", String(b.dataset.v === sizing.view));
   const tuned = Object.keys(sizing.tune).length > 0;

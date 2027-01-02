@@ -27,7 +27,7 @@ assert.ok(n(sizesFor({ w: 1920, h: 1080, touch: true }), "--ctl") > 1.2 * 64);
 assert.equal(n(sizesFor({ w: 932, h: 400, touch: true }), "--ctl"), 44, "a phone on its side is still a phone");
 
 // ---- each slider moves its own thing and, where there is room, by what it says
-const MAIN = { all: "--fs", text: "--fs", icons: "--icon", covers: "--tile", space: "--gap", bar: "--v2-mini", big: "--np-w", lyrics: "--k-lyrics" };
+const MAIN = { all: "--fs", text: "--fs", icons: "--icon", covers: "--tile", space: "--gap", bar: "--v2-mini", big: "--np-w", side: "--np-w", lyrics: "--k-lyrics" };
 for (const s of SLIDERS) {
   const k = MAIN[s.id], at = (v) => n(sizesFor({ ...CAR, tune: { [s.id]: v } }), k);
   assert.ok(Math.abs(at(110) / at(100) - 1.1) < 0.03, `${s.id}: ${at(100)} ${at(110)}`);
@@ -45,7 +45,9 @@ for (const screen of SCREENS) for (const view of ["auto", "compact", "large"]) f
   assert.ok(n(r, "--fs") >= 12 && n(r, "--fs-s") >= 11, why);
   assert.ok(n(r, "--row") >= n(r, "--cover") + 5 && n(r, "--row") >= (n(r, "--fs") + n(r, "--fs-s")) * 1.4, why);
   assert.ok(n(r, "--tile") - 20 >= 2 * n(r, "--dot") + 10 && n(r, "--tile") <= screen.w, why);
-  assert.ok(n(r, "--np-w") <= Math.max(300, screen.w * 0.42 + 1), why);
+  if (screen.w > 900) { const p = n(r, "--np-w"), half = screen.touch ? 0.42 : 0.5; assert.equal(r.beside, true);
+    assert.ok(p >= 300 && p <= Math.max(300, screen.w * (tune.side > 100 ? (screen.touch ? 0.56 : 0.64) : half) + 1) && screen.w - p >= 379, `${p} ${why}`); }
+  else assert.equal(r.beside, false);
 }
 
 // ---- what reached its limit is named, and nothing is named without a slider
@@ -57,6 +59,16 @@ assert.ok(!sizesFor({ ...PHONE, tune: { lyrics: 180 } }).held.length);
 assert.equal(tightness(sizesFor(PHONE).css, 390), 0);
 assert.ok(tightness(sizesFor({ ...PHONE, tune: { icons: 170 } }).css, 390) >= 1);
 assert.equal(tightness(sizesFor({ ...PHONE, tune: ALL("max") }).css, 390), 2);
+
+// ---- the side player: its width on its own, in the car and on a computer, also where a car's browser says it has a mouse
+for (const [screen, base] of [[CAR, 397], [PC, 640], [{ ...CAR, coarse: false }, 640]]) {
+  const at = (side, more) => sizesFor({ ...screen, tune: { side, ...more } });
+  assert.equal(n(at(100), "--np-w"), base); assert.ok(Math.abs(n(at(80), "--np-w") - base * 0.8) < 21 && n(at(110), "--np-w") > base * 1.09);
+  for (const k of ["--fs", "--ctl", "--row", "--cover", "--v2-mini", "--k-lyrics", "--k-big-t"]) for (const v of [60, 180]) assert.equal(at(v).css[k], at(100).css[k], `${k} ${v}`);
+  assert.equal(at(180).held.includes("side"), base === 640);
+}
+assert.ok(n(sizesFor({ ...CAR, tune: { side: 60 } }), "--k-big-b") < 1, "its buttons still fit beside each other");
+assert.deepEqual(sizesFor({ ...PHONE, tune: { side: 180 } }), sizesFor(PHONE));
 
 // ---- stored settings that are damaged, out of range or from another version
 assert.deepEqual(cleanTune("{broken"), {}); assert.deepEqual(cleanTune(null), {}); assert.deepEqual(cleanTune("7"), {});
